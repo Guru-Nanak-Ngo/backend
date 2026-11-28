@@ -4,8 +4,6 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -100,37 +98,59 @@ class RbacMatrix
     /**
      * Make the database match the config. Idempotent.
      *
+     * Writes the permission tables in bulk (one cache flush at the end) instead of
+     * going through spatie's per-role sync, which rebuilds its cache every time.
+     *
      * @return array{permissions_created: int, permissions_deleted: int, roles_synced: int}
      */
     public function sync(): array
     {
         $guard = $this->guard();
         $defined = $this->permissions();
+        $tables = config('permission.table_names');
+        $now = now();
 
-        $result = DB::transaction(function () use ($guard, $defined): array {
-            $existing = Permission::query()->where('guard_name', $guard)->pluck('name')->all();
+        $result = DB::transaction(function () use ($guard, $defined, $tables, $now): array {
+            $existing = DB::table($tables['permissions'])->where('guard_name', $guard)->pluck('id', 'name');
 
-            $toCreate = array_diff($defined, $existing);
-            foreach ($toCreate as $name) {
-                Permission::query()->create(['name' => $name, 'guard_name' => $guard]);
+            $toCreate = array_values(array_diff($defined, $existing->keys()->all()));
+            DB::table($tables['permissions'])->insert(array_map(fn (string $name) => [
+                'name' => $name, 'guard_name' => $guard, 'created_at' => $now, 'updated_at' => $now,
+            ], $toCreate));
+
+            $stale = $existing->except($defined);
+            if ($stale->isNotEmpty()) {
+                DB::table($tables['role_has_permissions'])->whereIn('permission_id', $stale->values())->delete();
+                DB::table($tables['model_has_permissions'])->whereIn('permission_id', $stale->values())->delete();
+                DB::table($tables['permissions'])->whereIn('id', $stale->values())->delete();
             }
 
-            $stale = array_diff($existing, $defined);
-            if ($stale !== []) {
-                Permission::query()->where('guard_name', $guard)->whereIn('name', $stale)->get()->each->delete();
-            }
+            $permissionIds = DB::table($tables['permissions'])->where('guard_name', $guard)->pluck('id', 'name');
 
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            $roleNames = array_keys($this->roles());
+            $existingRoles = DB::table($tables['roles'])->where('guard_name', $guard)->whereIn('name', $roleNames)->pluck('id', 'name');
+            DB::table($tables['roles'])->insert(array_map(fn (string $name) => [
+                'name' => $name, 'guard_name' => $guard, 'created_at' => $now, 'updated_at' => $now,
+            ], array_values(array_diff($roleNames, $existingRoles->keys()->all()))));
+            $roleIds = DB::table($tables['roles'])->where('guard_name', $guard)->whereIn('name', $roleNames)->pluck('id', 'name');
 
+            DB::table($tables['role_has_permissions'])->whereIn('role_id', $roleIds->values())->delete();
+
+            $pivot = [];
             foreach ($this->roles() as $name => $definition) {
-                $role = Role::findOrCreate($name, $guard);
-                $role->syncPermissions($this->expand($definition['permissions']));
+                foreach ($this->expand($definition['permissions']) as $permission) {
+                    $pivot[] = ['role_id' => $roleIds[$name], 'permission_id' => $permissionIds[$permission]];
+                }
+            }
+
+            foreach (array_chunk($pivot, 500) as $chunk) {
+                DB::table($tables['role_has_permissions'])->insert($chunk);
             }
 
             return [
                 'permissions_created' => count($toCreate),
-                'permissions_deleted' => count($stale),
-                'roles_synced' => count($this->roles()),
+                'permissions_deleted' => $stale->count(),
+                'roles_synced' => count($roleNames),
             ];
         });
 
