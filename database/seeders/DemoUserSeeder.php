@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserStatus;
+use App\Models\Patient;
 use App\Models\User;
 use App\Services\RbacMatrix;
 use Illuminate\Database\Seeder;
@@ -42,6 +43,17 @@ class DemoUserSeeder extends Seeder
             );
 
             $user->syncRoles([$role]);
+
+            if ($role === 'patient') {
+                Patient::withoutAuditing(fn () => Patient::query()->firstOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'first_name' => 'Demo', 'last_name' => 'Patient', 'gender' => 'female',
+                        'date_of_birth' => '1992-05-17', 'phone' => $user->phone, 'email' => $user->email,
+                        'source' => 'patient_app',
+                    ],
+                ));
+            }
         }
     }
 }

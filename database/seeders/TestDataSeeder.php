@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -29,7 +30,17 @@ class TestDataSeeder extends Seeder
         'accountant' => 3,
     ];
 
+    /**
+     * Patients with a patient-app account (user + linked patient record).
+     */
     public const PATIENTS = 100;
+
+    /**
+     * Patients registered at the front desk without an account.
+     */
+    public const WALK_IN_PATIENTS = 80;
+
+    public const PUBLIC_PATIENTS = 20;
 
     public const SUSPENDED_STAFF_PER_ROLE = 1;
 
@@ -39,7 +50,7 @@ class TestDataSeeder extends Seeder
             return;
         }
 
-        User::withoutAuditing(fn () => $this->createUsers());
+        User::withoutAuditing(fn () => Patient::withoutAuditing(fn () => $this->createUsers()));
     }
 
     private function createUsers(): void
@@ -50,7 +61,11 @@ class TestDataSeeder extends Seeder
             User::factory()->count(self::SUSPENDED_STAFF_PER_ROLE)->staff()->suspended()->withRole($role)->create();
         }
 
-        User::factory()->count(self::PATIENTS)->withRole('patient')->create();
+        User::factory()->count(self::PATIENTS)->withRole('patient')->create()
+            ->each(fn (User $user) => Patient::factory()->forUser($user)->create(['first_name' => strtok($user->name, ' ')]));
+
+        Patient::factory()->count(self::WALK_IN_PATIENTS)->create();
+        Patient::factory()->count(self::PUBLIC_PATIENTS)->fromPublicBooking()->create();
 
         User::factory()->count(3)->staff()->withRole('nurse')->create()->each->delete();
     }

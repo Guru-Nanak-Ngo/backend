@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\MyPatientController;
+use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -46,6 +48,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
         Route::get('roles/{role:name}', [RoleController::class, 'show'])->name('roles.show');
         Route::put('roles/{role:name}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions');
+
+        Route::apiResource('patients', PatientController::class);
+        Route::get('me/patient', [MyPatientController::class, 'show'])->name('me.patient.show');
+        Route::patch('me/patient', [MyPatientController::class, 'update'])->name('me.patient.update');
 
         Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');

@@ -3,6 +3,8 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\UserStatus;
+use App\Models\AuditLog;
+use App\Models\Patient;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\TestDataSeeder;
@@ -33,6 +35,18 @@ class TestDataSeederTest extends TestCase
 
         $this->assertSame(100, User::role('patient')->count());
         $this->assertSame(0, User::role('patient')->whereNotNull('employee_no')->count());
+    }
+
+    public function test_every_patient_user_has_a_linked_patient_record_plus_walk_ins(): void
+    {
+        $this->seedRbac();
+
+        $this->seed(TestDataSeeder::class);
+
+        $this->assertSame(100, Patient::query()->whereNotNull('user_id')->count());
+        $this->assertSame(80, Patient::query()->where('source', 'staff')->whereNull('user_id')->count());
+        $this->assertSame(20, Patient::query()->where('source', 'public')->count());
+        $this->assertSame(0, AuditLog::count());
     }
 
     public function test_creates_soft_deleted_accounts_for_trash_views(): void

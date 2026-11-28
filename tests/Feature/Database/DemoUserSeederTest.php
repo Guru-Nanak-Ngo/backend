@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use App\Models\Patient;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoUserSeeder;
@@ -20,6 +21,14 @@ class DemoUserSeederTest extends TestCase
         $this->assertSame(9, User::query()->where('email', 'like', '%@gurunanak.test')->count());
         $this->assertTrue(User::query()->where('email', 'hospital.admin@gurunanak.test')->firstOrFail()->hasRole('hospital_admin'));
         $this->assertTrue(User::query()->where('email', 'lab.technician@gurunanak.test')->firstOrFail()->hasRole('lab_technician'));
+    }
+
+    public function test_demo_patient_has_a_linked_patient_record(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $user = User::query()->where('email', 'patient@gurunanak.test')->firstOrFail();
+        $this->assertSame(1, Patient::query()->where('user_id', $user->id)->count());
     }
 
     public function test_seeding_twice_does_not_duplicate_users(): void

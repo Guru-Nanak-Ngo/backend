@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\AuditLog;
+use App\Models\Patient;
 use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Services\RbacMatrix;
@@ -38,6 +39,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::enforceMorphMap([
             'user' => User::class,
             'audit_log' => AuditLog::class,
+            'patient' => Patient::class,
             'role' => Role::class,
             'permission' => Permission::class,
         ]);
