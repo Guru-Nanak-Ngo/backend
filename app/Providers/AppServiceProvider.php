@@ -62,6 +62,10 @@ class AppServiceProvider extends ServiceProvider
             Str::lower((string) $request->input('email')).'|'.$request->ip()
         ));
 
+        RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by('public|'.$request->ip()));
+
+        RateLimiter::for('public-write', fn (Request $request) => Limit::perMinute(10)->by('public-write|'.$request->ip()));
+
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by(
             $request->user()?->getAuthIdentifier() ?: $request->ip()
         ));

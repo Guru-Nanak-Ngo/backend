@@ -13,12 +13,14 @@ use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PractitionerController;
 use App\Http\Controllers\Api\V1\PractitionerScheduleController;
+use App\Http\Controllers\Api\V1\PublicBookingController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ScheduleExceptionController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
 use App\Http\Controllers\Api\V1\UserStatusController;
+use App\Http\Middleware\EnsurePublicBookingEnabled;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +37,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         'version' => 'v1',
         'time' => now()->toIso8601String(),
     ]))->name('status');
+
+    /*
+    | Public booking page (no login). Rate limited per IP; closed when the
+    | "appointments.public_booking_enabled" setting is off.
+    */
+    Route::prefix('public')->name('public.')->middleware('throttle:public')->controller(PublicBookingController::class)->group(function (): void {
+        Route::get('booking-config', 'config')->name('config');
+
+        Route::middleware(EnsurePublicBookingEnabled::class)->group(function (): void {
+            Route::get('departments', 'departments')->name('departments');
+            Route::get('departments/{slug}/practitioners', 'practitioners')->name('practitioners');
+            Route::get('availability', 'availability')->name('availability');
+            Route::post('appointments', 'store')->middleware('throttle:public-write')->name('appointments.store');
+            Route::post('appointments/lookup', 'lookup')->middleware('throttle:public-write')->name('appointments.lookup');
+            Route::get('appointments/{reference}', 'show')->name('appointments.show');
+            Route::post('appointments/{reference}/cancel', 'cancel')->middleware('throttle:public-write')->name('appointments.cancel');
+            Route::post('appointments/{reference}/reschedule', 'reschedule')->middleware('throttle:public-write')->name('appointments.reschedule');
+        });
+    });
 
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
