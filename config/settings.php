@@ -51,6 +51,16 @@ return [
         ],
     ],
 
+    'visits' => [
+        'label' => 'Visits & patient tags',
+        'view' => 'settings.view',
+        'update' => 'settings.update',
+        'keys' => [
+            'auto_checkout_on_completion' => ['type' => 'bool', 'default' => false, 'label' => 'Check out outpatient visits automatically when the consultation is completed', 'description' => 'Leave off if patients usually continue to the lab or pharmacy after seeing the doctor.'],
+            'stale_after_hours' => ['type' => 'int', 'default' => 12, 'min' => 1, 'max' => 168, 'label' => 'Flag outpatient visits still open after (hours)'],
+        ],
+    ],
+
     'billing' => [
         'label' => 'Appointment charges',
         'view' => 'billing.view',

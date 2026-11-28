@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
 use App\Http\Controllers\Api\V1\UserStatusController;
+use App\Http\Controllers\Api\V1\VisitController;
 use App\Http\Middleware\EnsurePublicBookingEnabled;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
@@ -133,6 +134,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         Route::get('appointment-fees/quote', [AppointmentFeeController::class, 'quote'])->name('appointment-fees.quote');
         Route::apiResource('appointment-fees', AppointmentFeeController::class)->except('show');
+
+        Route::get('patients/{patient}/visits', [VisitController::class, 'forPatient'])->name('patients.visits');
+        Route::apiResource('visits', VisitController::class)->except('destroy');
+        Route::post('visits/{visit}/checkout', [VisitController::class, 'checkout'])->name('visits.checkout');
 
         Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');

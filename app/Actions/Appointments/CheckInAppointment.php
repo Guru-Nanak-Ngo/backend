@@ -2,9 +2,11 @@
 
 namespace App\Actions\Appointments;
 
+use App\Actions\Visits\OpenVisit;
 use App\Enums\ActorType;
 use App\Enums\AppointmentEvent;
 use App\Enums\AppointmentStatus;
+use App\Enums\HospitalVisitType;
 use App\Exceptions\AppointmentException;
 use App\Models\Appointment;
 use App\Models\Practitioner;
@@ -13,11 +15,12 @@ use App\Services\AppointmentStateMachine;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Marks arrival at reception and assigns the practitioner's next queue number for the day.
+ * Marks arrival at reception, assigns the practitioner's next queue number for the day
+ * and opens the patient's hospital visit (tags are paired to the visit).
  */
 class CheckInAppointment
 {
-    public function __construct(private AppointmentStateMachine $stateMachine) {}
+    public function __construct(private AppointmentStateMachine $stateMachine, private OpenVisit $openVisit) {}
 
     public function handle(Appointment $appointment, User $actor): Appointment
     {
@@ -37,10 +40,14 @@ class CheckInAppointment
                 ->whereDate('start_at', $appointment->start_at->toDateString())
                 ->max('queue_number') + 1;
 
-            return $this->stateMachine->transition($appointment, AppointmentStatus::CheckedIn, AppointmentEvent::CheckedIn, $actor, ActorType::Staff, null, [
+            $this->stateMachine->transition($appointment, AppointmentStatus::CheckedIn, AppointmentEvent::CheckedIn, $actor, ActorType::Staff, null, [
                 'checked_in_at' => now(),
                 'queue_number' => $queueNumber,
             ], ['queue_number' => $queueNumber]);
+
+            $this->openVisit->handle($appointment->patient, HospitalVisitType::Outpatient, $actor, $appointment);
+
+            return $appointment;
         });
     }
 }

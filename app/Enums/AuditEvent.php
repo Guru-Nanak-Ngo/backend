@@ -32,4 +32,6 @@ enum AuditEvent: string
     case AppointmentPaymentReceived = 'appointment_payment_received';
     case AppointmentPaymentFailed = 'appointment_payment_failed';
     case AppointmentPaymentWaived = 'appointment_payment_waived';
+    case VisitOpened = 'visit_opened';
+    case VisitCheckedOut = 'visit_checked_out';
 }

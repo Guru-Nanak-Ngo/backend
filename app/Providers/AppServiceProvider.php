@@ -12,6 +12,7 @@ use App\Models\Practitioner;
 use App\Models\PractitionerSchedule;
 use App\Models\ScheduleException;
 use App\Models\User;
+use App\Models\Visit;
 use App\Policies\RolePolicy;
 use App\Services\RbacMatrix;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -50,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
             'appointment' => Appointment::class,
             'appointment_fee' => AppointmentFee::class,
             'payment' => Payment::class,
+            'visit' => Visit::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
             'practitioner_schedule' => PractitionerSchedule::class,
