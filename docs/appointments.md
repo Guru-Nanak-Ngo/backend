@@ -185,7 +185,7 @@ Every action returns the updated appointment (with `timeline`) and a message. A 
 | `cancel` | `reason` **required** | pending_payment / pending / approved / checked_in | `Appointment cancelled.` |
 | `reschedule` | `start_at` required (future), `practitioner?`, `reason?` | Upcoming only. The new slot must be open (409), and a different time (`"Choose a different time to reschedule."`). Staff reschedules keep the status | `Appointment rescheduled.` |
 | `check-in` | — | The patient must be **registered** ([registration.md](registration.md)). `approved` **on the appointment day** (`"Check-in is only possible on the day of the appointment."`). The fee must be settled (`"The appointment fee must be paid or waived before check-in."`). Assigns the practitioner's next **queue number** for that day | `Checked in. Queue number 3.` |
-| `start` | — | `checked_in`, and the patient must be **triaged** (`"The patient has not been triaged yet. A nurse must record vitals and set the priority first."`, see [triage.md](triage.md)) | `Consultation started.` |
+| `start` | — | Opens the consultation session ([consultations.md](consultations.md)). `checked_in`, and the patient must be **triaged** (`"The patient has not been triaged yet. A nurse must record vitals and set the priority first."`, see [triage.md](triage.md)) | `Consultation started.` |
 | `complete` | `note?` | `in_progress` | `Appointment completed.` |
 | `no-show` | `note?` | `approved` and the start time has passed (`"Cannot mark as no-show before the appointment time."`) | `Marked as no-show.` |
 

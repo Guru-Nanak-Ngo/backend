@@ -8,6 +8,8 @@ Admin-editable configuration, grouped by area. The schema (types, defaults, limi
 | `appointments` | Booking rules: approval, notice, cancellation, limits | `settings.view` | `settings.update` |
 | `billing` | Appointment charges on/off, payment timing, default fee | `billing.view` | `settings.manage_payments` |
 | `mpesa` | Daraja STK push credentials | `settings.manage_payments` | `settings.manage_payments` |
+| `registration`, `triage`, `visits` | Arrival KYC rules, consultation gate, checkout | `settings.view` | `settings.update` |
+| `ai` | Claude + Azure Speech keys for consultation notes | `settings.update` | `settings.update` |
 
 By default `super_admin` and `hospital_admin` can do everything here. `accountant` can **view** billing.
 
@@ -71,6 +73,18 @@ By default `super_admin` and `hospital_admin` can do everything here. `accountan
 | `party_b` | string | — | Till number for buy goods. Defaults to the shortcode |
 | `account_reference_prefix` | string ≤6 | `GNH` | Shown on the customer's M-Pesa prompt |
 | `callback_url` | read-only | computed | Paste this into the Daraja portal if asked |
+
+### `ai`
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `notes_enabled` | bool | `false` | Master switch for mic streaming and Claude drafts ([consultations.md](consultations.md)) |
+| `anthropic_api_key` 🔒 | string | — | From console.anthropic.com |
+| `claude_model` | enum | `claude-opus-5-5` | `claude-opus-5-5` (best quality) \| `claude-sonnet-5-5` \| `claude-haiku-5-5` |
+| `azure_speech_key` 🔒 | string | — | Azure AI Speech resource key |
+| `azure_speech_region` | string | `southafricanorth` | Region of the Speech resource |
+| `default_language` | enum | `en-KE` | or `sw-KE` |
+
+Test the connections with `POST /api/v1/settings/ai/test-claude` (`"Connected to Claude successfully."`) and `POST /api/v1/settings/ai/test-speech`. Failures return a readable 422 or 503, e.g. `"Anthropic rejected the API key. Check it in Settings › AI."`.
 
 🔒 **Secrets** are encrypted in the database and are **never returned**. Reads show:
 

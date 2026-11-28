@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             VisitAndTagSeeder::class,
             RegistrationSeeder::class,
             TriageSeeder::class,
+            ConsultationSeeder::class,
         ]);
     }
 }

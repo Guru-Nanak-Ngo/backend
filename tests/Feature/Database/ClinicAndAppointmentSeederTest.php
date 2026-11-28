@@ -5,6 +5,8 @@ namespace Tests\Feature\Database;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentFee;
+use App\Models\Consultation;
+use App\Models\ConsultationSegment;
 use App\Models\Department;
 use App\Models\Patient;
 use App\Models\PatientCoverage;
@@ -71,7 +73,7 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $counts = fn () => [
             User::withTrashed()->count(), Patient::count(), Department::count(), Practitioner::count(),
             Appointment::count(), AppointmentFee::count(), PatientTag::count(), Visit::count(),
-            PatientCoverage::count(), VitalSign::count(),
+            PatientCoverage::count(), VitalSign::count(), Consultation::count(), ConsultationSegment::count(),
         ];
         $before = $counts();
 
@@ -107,5 +109,19 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->assertGreaterThan(0, Visit::query()->active()->where('triage_status', 'pending')->count());
         $this->assertGreaterThan(0, Visit::query()->active()->where('triage_status', 'done')->count());
         $this->assertGreaterThanOrEqual(4, Appointment::query()->where('status', 'checked_in')->whereDate('start_at', today())->count());
+    }
+
+    public function test_seeds_consultations_and_a_live_session_for_the_demo_doctor(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(5, Consultation::query()->where('status', 'signed')->count());
+        $this->assertSame(1, Consultation::query()->where('status', 'draft_ready')->count());
+
+        $this->actingAs(User::query()->where('email', 'doctor@gurunanak.test')->firstOrFail(), 'sanctum');
+        $this->getJson('/api/v1/consultations/active')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'awaiting_consent')
+            ->assertJsonPath('data.context.latest_vitals.temperature_c', 38.6);
     }
 }

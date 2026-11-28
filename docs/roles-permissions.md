@@ -62,6 +62,9 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `vitals.record` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
 | `triage.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
 | `triage.perform` | ✅ | · | · | ✅ | · | · | · | · | · |
+| `consultations.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
+| `consultations.conduct` | ✅ | · | ✅ | · | · | · | · | · | · |
+| `consultations.sign` | ✅ | · | ✅ | · | · | · | · | · | · |
 | `appointments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · |
 | `appointments.create` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
 | `appointments.update` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |

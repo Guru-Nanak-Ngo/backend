@@ -19,6 +19,7 @@ Backend API for the Guru Nanak Hospital Management System. It serves the **React
 | Fees, payments & M-Pesa STK push | [payments-mpesa.md](payments-mpesa.md) |
 | Visits (check-in → checkout) | [visits.md](visits.md) |
 | Nurse triage & vital signs (NEWS2) | [triage.md](triage.md) |
+| Doctor consultations & AI notes (Take Notes app, mic streaming, Claude) | [consultations.md](consultations.md) |
 | Patient identification tags (QR / RFID) | [patient-tags.md](patient-tags.md) |
 
 ---
@@ -61,6 +62,7 @@ Environment keys specific to this app:
 | `AppointmentSeeder` | demo data on | 150 appointments over ±14 days in every status, with timelines |
 | `RegistrationSeeder` | demo data on | SHA cover for ~60% of registered patients, 15 provisional patients booked today/tomorrow (registration queue), 3 typo duplicates to merge |
 | `TriageSeeder` | demo data on | vitals with varied profiles (normal, fever, hypertensive, septic) for patients in the hospital, some triaged and some waiting, plus 6 patients checked in today for the doctor queue |
+| `ConsultationSeeder` | demo data on | 5 signed consultations with transcripts and notes, 1 draft awaiting review, and a live session (awaiting consent) for `doctor@gurunanak.test` to join from the Take Notes app |
 | `VisitAndTagSeeder` | demo data on | 200 wristband tags (30 with RFID), 12 patients currently in hospital wearing tags (outpatient, ward, casualty), past visits with released tags, 2 lost tags |
 
 Demo logins (all with password `password`):
