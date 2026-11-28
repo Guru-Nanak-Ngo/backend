@@ -43,4 +43,5 @@ enum AuditEvent: string
     case ShaVerified = 'sha_verified';
     case PatientRegistered = 'patient_registered';
     case PatientMerged = 'patient_merged';
+    case TriageCompleted = 'triage_completed';
 }

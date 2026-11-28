@@ -62,6 +62,15 @@ return [
         ],
     ],
 
+    'triage' => [
+        'label' => 'Triage & vitals',
+        'view' => 'settings.view',
+        'update' => 'settings.update',
+        'keys' => [
+            'require_before_consultation' => ['type' => 'bool', 'default' => true, 'label' => 'Doctors can only start a consultation after nurse triage'],
+        ],
+    ],
+
     'visits' => [
         'label' => 'Visits & patient tags',
         'view' => 'settings.view',

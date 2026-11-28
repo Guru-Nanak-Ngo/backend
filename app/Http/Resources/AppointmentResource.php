@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Actions\Appointments\StartConsultation;
 use App\Enums\AppointmentStatus;
 use App\Exceptions\AppointmentException;
 use App\Models\Appointment;
@@ -112,7 +113,9 @@ class AppointmentResource extends JsonResource
             'reject' => $status === AppointmentStatus::Pending && $viewer->can('reject', $appointment),
             'reschedule' => $status->isUpcoming() && $viewer->can('reschedule', $appointment),
             'check_in' => $status === AppointmentStatus::Approved && $appointment->start_at->isToday() && ! $registrationGate && $viewer->can('checkIn', $appointment),
-            'start' => $status === AppointmentStatus::CheckedIn && $viewer->can('start', $appointment),
+            'record_vitals' => $status === AppointmentStatus::CheckedIn && $viewer->can('vitals.record') && ! StartConsultation::isTriaged($appointment),
+            'start' => $status === AppointmentStatus::CheckedIn && $viewer->can('start', $appointment)
+                && (! app(Settings::class)->get('triage.require_before_consultation') || StartConsultation::isTriaged($appointment)),
             'complete' => $status === AppointmentStatus::InProgress && $viewer->can('complete', $appointment),
             'no_show' => $status === AppointmentStatus::Approved && $appointment->start_at->isPast() && $viewer->can('markNoShow', $appointment),
             'cancel' => $status->canTransitionTo(AppointmentStatus::Cancelled) && $viewer->can('cancel', $appointment),

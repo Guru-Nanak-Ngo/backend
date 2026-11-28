@@ -34,7 +34,7 @@ class SettingsControllerTest extends TestCase
 
         $response = $this->getJson('/api/v1/settings')->assertOk();
 
-        $this->assertSame(['hospital', 'appointments', 'registration', 'visits', 'billing', 'mpesa'], array_keys($response->json('data')));
+        $this->assertSame(['hospital', 'appointments', 'registration', 'triage', 'visits', 'billing', 'mpesa'], array_keys($response->json('data')));
     }
 
     public function test_show_returns_values_and_form_schema(): void

@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use App\Models\AuditLog;
 use App\Models\Patient;
 use App\Models\Practitioner;
+use App\Models\Visit;
 use App\Notifications\AppointmentUpdate;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -187,6 +188,7 @@ class AppointmentActionControllerTest extends TestCase
     {
         $this->actingAsRole('doctor');
         $appointment = $this->appointment(AppointmentStatus::CheckedIn);
+        Visit::factory()->for($appointment->patient)->create(['triage_status' => 'done', 'triage_priority' => 'standard']);
 
         $this->postJson("/api/v1/appointments/{$appointment->ulid}/start")->assertOk()->assertJsonPath('data.status.value', 'in_progress');
         $this->postJson("/api/v1/appointments/{$appointment->ulid}/complete", ['note' => 'Review in 2 weeks'])

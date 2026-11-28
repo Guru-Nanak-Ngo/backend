@@ -73,7 +73,7 @@ class VisitControllerTest extends TestCase
             ->assertJsonPath('data.type', 'inpatient')
             ->assertJsonPath('data.location', 'Ward 3, Bed 12')
             ->assertJsonPath('data.patient.id', $patient->ulid)
-            ->assertJsonPath('data.allowed_actions', ['update', 'checkout']);
+            ->assertJsonPath('data.allowed_actions', ['update', 'record_vitals', 'checkout']);
     }
 
     public function test_opening_when_already_active_returns_existing_visit(): void

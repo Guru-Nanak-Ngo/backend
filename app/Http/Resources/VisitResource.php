@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Controllers\Api\V1\TriageController;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Http\Request;
@@ -55,9 +56,13 @@ class VisitResource extends JsonResource
                 'has_rfid' => $assignment->tag->rfid_uid !== null,
                 'assigned_at' => $assignment->assigned_at->toIso8601String(),
             ])->values()),
+            'triage' => TriageController::triageSummary($this->resource),
+            'latest_vitals' => $this->whenLoaded('latestVitals', fn () => $this->latestVitals ? (new VitalSignResource($this->latestVitals))->resolve($request) : null),
             'duration_minutes' => (int) $this->opened_at->diffInMinutes($end),
             'allowed_actions' => $viewer ? array_values(array_filter([
                 $viewer->can('update', $this->resource) ? 'update' : null,
+                $this->isActive() && $viewer->can('vitals.record') ? 'record_vitals' : null,
+                $this->isActive() && $viewer->can('triage.perform') && $this->latestVitals()->exists() ? 'complete_triage' : null,
                 $this->isActive() && $viewer->can('checkout', $this->resource) ? 'checkout' : null,
             ])) : [],
         ];

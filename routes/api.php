@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ScheduleExceptionController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\TriageController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
 use App\Http\Controllers\Api\V1\UserStatusController;
@@ -115,6 +116,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
         Route::get('availability', AvailabilityController::class)->name('availability');
 
+        Route::get('appointments/doctor-queue', [TriageController::class, 'doctorQueue'])->name('appointments.doctor-queue');
+        Route::get('triage/queue', [TriageController::class, 'queue'])->name('triage.queue');
+        Route::get('visits/{visit}/vitals', [TriageController::class, 'index'])->name('visits.vitals.index');
+        Route::post('visits/{visit}/vitals', [TriageController::class, 'record'])->name('visits.vitals.store');
+        Route::post('visits/{visit}/triage', [TriageController::class, 'complete'])->name('visits.triage');
+        Route::get('patients/{patient}/vitals', [TriageController::class, 'forPatient'])->name('patients.vitals');
         Route::get('appointments/board', [AppointmentBoardController::class, 'board'])->name('appointments.board');
         Route::get('appointments/stats', [AppointmentBoardController::class, 'stats'])->name('appointments.stats');
         Route::apiResource('appointments', AppointmentController::class)->except('destroy');

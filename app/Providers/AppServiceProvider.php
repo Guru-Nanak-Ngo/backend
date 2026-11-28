@@ -14,6 +14,7 @@ use App\Models\PractitionerSchedule;
 use App\Models\ScheduleException;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\VitalSign;
 use App\Policies\RolePolicy;
 use App\Services\RbacMatrix;
 use App\Services\Sha\MockShaGateway;
@@ -60,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
             'appointment_fee' => AppointmentFee::class,
             'payment' => Payment::class,
             'visit' => Visit::class,
+            'vital_sign' => VitalSign::class,
             'patient_tag' => PatientTag::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
