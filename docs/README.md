@@ -74,13 +74,12 @@ Queue `worker` and `scheduler` processes will be added once a feature needs back
 `bin/release.sh` is idempotent and stops at the first failing step. In order, it:
 
 1. Fails fast if `APP_KEY` is missing
-2. Clears stale caches (`optimize:clear`)
-3. Runs `migrate --force`
-4. Runs `rbac:sync`, applying `config/rbac.php` to roles and permissions
-5. Seeds demo data, only with `SEED_DEMO=true`, and refuses when `APP_ENV=production`
-6. Runs `storage:link`
-7. Caches config, routes, views and events (`optimize`)
-8. Runs `queue:restart`, so workers pick up the new code
+2. Runs `migrate --force`
+3. Runs `rbac:sync`, applying `config/rbac.php` to roles and permissions
+4. Seeds demo data, only with `SEED_DEMO=true`, and refuses when `APP_ENV=production`
+5. Runs `storage:link`
+6. Caches config, routes, views and events (`optimize`)
+7. Runs `queue:restart`, so workers pick up the new code
 
 Run it locally with `bash bin/release.sh`, then `php artisan optimize:clear` before developing again.
 

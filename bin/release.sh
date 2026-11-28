@@ -18,9 +18,6 @@ if [[ -z "${APP_KEY:-}" ]] && ! grep -q '^APP_KEY=base64:' .env 2>/dev/null; the
     exit 1
 fi
 
-log "Clearing stale caches"
-php artisan optimize:clear
-
 log "Running database migrations"
 php artisan migrate --force
 
