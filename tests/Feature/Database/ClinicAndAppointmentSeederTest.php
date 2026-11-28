@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentFee;
 use App\Models\Department;
+use App\Models\Patient;
 use App\Models\PatientTag;
 use App\Models\Practitioner;
 use App\Models\TagAssignment;
@@ -58,5 +59,19 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->assertSame(12, PatientTag::query()->where('status', 'assigned')->count());
         $this->assertSame(2, PatientTag::query()->where('status', 'lost')->count());
         $this->assertSame(0, TagAssignment::query()->active()->whereHas('visit', fn ($query) => $query->where('status', 'checked_out'))->count());
+    }
+
+    public function test_every_deploy_can_reseed_without_duplicates(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $counts = fn () => [
+            User::withTrashed()->count(), Patient::count(), Department::count(), Practitioner::count(),
+            Appointment::count(), AppointmentFee::count(), PatientTag::count(), Visit::count(),
+        ];
+        $before = $counts();
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame($before, $counts());
     }
 }

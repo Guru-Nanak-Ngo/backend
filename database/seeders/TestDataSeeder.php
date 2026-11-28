@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Bulk, realistic-looking data for local development and QA.
- * Never runs in production. Extend it as each hospital module lands
+ * Skipped when SEED_DEMO_DATA=false. Idempotent. Extend it as each hospital module lands
  * (patients, appointments, records, ...).
  *
  *   php artisan db:seed --class=TestDataSeeder
@@ -46,11 +46,23 @@ class TestDataSeeder extends Seeder
 
     public function run(): void
     {
-        if (app()->isProduction()) {
+        if (! config('seeding.demo_data')) {
+            return;
+        }
+
+        if ($this->alreadySeeded()) {
             return;
         }
 
         User::withoutAuditing(fn () => Patient::withoutAuditing(fn () => $this->createUsers()));
+    }
+
+    /**
+     * Factory users have example.* emails; their presence means this ran before.
+     */
+    private function alreadySeeded(): bool
+    {
+        return User::withTrashed()->where('email', 'like', '%@example.%')->exists();
     }
 
     private function createUsers(): void

@@ -49,6 +49,19 @@ class TestDataSeederTest extends TestCase
         $this->assertSame(0, AuditLog::count());
     }
 
+    public function test_running_twice_does_not_duplicate_test_data(): void
+    {
+        $this->seedRbac();
+
+        $this->seed(TestDataSeeder::class);
+        $users = User::withTrashed()->count();
+        $patients = Patient::count();
+        $this->seed(TestDataSeeder::class);
+
+        $this->assertSame($users, User::withTrashed()->count());
+        $this->assertSame($patients, Patient::count());
+    }
+
     public function test_creates_soft_deleted_accounts_for_trash_views(): void
     {
         $this->seedRbac();
@@ -58,19 +71,19 @@ class TestDataSeederTest extends TestCase
         $this->assertSame(3, User::onlyTrashed()->count());
     }
 
-    public function test_does_nothing_in_production(): void
+    public function test_does_nothing_when_demo_data_is_disabled(): void
     {
         $this->seedRbac();
-        $this->app['env'] = 'production';
+        config(['seeding.demo_data' => false]);
 
         $this->runSeederDirectly(TestDataSeeder::class);
 
         $this->assertSame(0, User::count());
     }
 
-    public function test_production_database_seed_only_creates_roles(): void
+    public function test_database_seed_only_creates_roles_when_demo_data_is_disabled(): void
     {
-        $this->app['env'] = 'production';
+        config(['seeding.demo_data' => false]);
 
         $this->runSeederDirectly(DatabaseSeeder::class);
 

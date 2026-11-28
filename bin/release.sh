@@ -5,7 +5,6 @@
 # Safe to re-run: every step is idempotent.
 #
 #   bash bin/release.sh            # normal release
-#   SEED_DEMO=true bash bin/release.sh   # also seed demo users (never in production)
 #
 set -euo pipefail
 
@@ -24,14 +23,8 @@ php artisan migrate --force
 log "Syncing roles & permissions from config/rbac.php"
 php artisan rbac:sync
 
-if [[ "${SEED_DEMO:-false}" == "true" ]]; then
-    if [[ "${APP_ENV:-production}" == "production" ]]; then
-        echo "Refusing to seed demo data with APP_ENV=production." >&2
-        exit 1
-    fi
-    log "Seeding demo data"
-    php artisan db:seed --force
-fi
+log "Seeding (idempotent; demo/test data unless SEED_DEMO_DATA=false)"
+php artisan db:seed --force
 
 log "Linking storage"
 php artisan storage:link --force >/dev/null 2>&1 || true

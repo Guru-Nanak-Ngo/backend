@@ -45,16 +45,18 @@ Environment keys specific to this app:
 
 ## Seed data
 
-`php artisan migrate:fresh --seed` runs `DatabaseSeeder`:
+`php artisan migrate:fresh --seed` runs `DatabaseSeeder`. **It also runs on every deploy** (`bin/release.sh`), production included, so test logins and test data (staff, patients, clinics, bookings, visits, tags) are always present. Every seeder is idempotent: re-running adds nothing that already exists. Set `SEED_DEMO_DATA=false` on the server when the hospital goes live with real data. After that, only roles and permissions are synced.
+
+> Demo logins are reset to the password `password` on every deploy. Do not use them for real work.
 
 | Seeder | Environments | Creates |
 |---|---|---|
-| `RolePermissionSeeder` | all | Roles & permissions from `config/rbac.php` (same as `rbac:sync`) |
-| `DemoUserSeeder` | non-production | One login per role, password `password` |
-| `TestDataSeeder` | non-production | 60 active staff across roles, 1 suspended per staff role, 100 patient-app users with linked records, 80 walk-in + 20 online patients, 3 soft-deleted nurses |
-| `ClinicSeeder` | non-production | 8 departments, a practitioner profile + Mon–Fri 08:00–13:00 & 14:00–17:00 / Sat 09:00–13:00 schedule for every doctor, Jamhuri Day closure, sample prices (fees stay **off**) |
-| `AppointmentSeeder` | non-production | 150 appointments over ±14 days in every status, with timelines |
-| `VisitAndTagSeeder` | non-production | 200 wristband tags (30 with RFID), 12 patients currently in hospital wearing tags (outpatient, ward, casualty), past visits with released tags, 2 lost tags |
+| `RolePermissionSeeder` | always | Roles & permissions from `config/rbac.php` (same as `rbac:sync`) |
+| `DemoUserSeeder` | demo data on | One login per role, password `password` |
+| `TestDataSeeder` | demo data on | 60 active staff across roles, 1 suspended per staff role, 100 patient-app users with linked records, 80 walk-in + 20 online patients, 3 soft-deleted nurses |
+| `ClinicSeeder` | demo data on | 8 departments, a practitioner profile + Mon–Fri 08:00–13:00 & 14:00–17:00 / Sat 09:00–13:00 schedule for every doctor, Jamhuri Day closure, sample prices (fees stay **off**) |
+| `AppointmentSeeder` | demo data on | 150 appointments over ±14 days in every status, with timelines |
+| `VisitAndTagSeeder` | demo data on | 200 wristband tags (30 with RFID), 12 patients currently in hospital wearing tags (outpatient, ward, casualty), past visits with released tags, 2 lost tags |
 
 Demo logins (all with password `password`):
 

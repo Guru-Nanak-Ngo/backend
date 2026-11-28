@@ -23,6 +23,16 @@ class DemoUserSeederTest extends TestCase
         $this->assertTrue(User::query()->where('email', 'lab.technician@gurunanak.test')->firstOrFail()->hasRole('lab_technician'));
     }
 
+    public function test_demo_users_are_seeded_in_production_by_default(): void
+    {
+        $this->seedRbac();
+        $this->app['env'] = 'production';
+
+        $this->runSeederDirectly(DemoUserSeeder::class);
+
+        $this->assertSame(9, User::query()->where('email', 'like', '%@gurunanak.test')->count());
+    }
+
     public function test_demo_patient_has_a_linked_patient_record(): void
     {
         $this->seed(DatabaseSeeder::class);
@@ -39,10 +49,10 @@ class DemoUserSeederTest extends TestCase
         $this->assertSame(9, User::query()->where('email', 'like', '%@gurunanak.test')->count());
     }
 
-    public function test_demo_users_are_not_created_in_production(): void
+    public function test_demo_users_are_not_created_when_demo_data_is_disabled(): void
     {
         $this->seedRbac();
-        $this->app['env'] = 'production';
+        config(['seeding.demo_data' => false]);
 
         $this->runSeederDirectly(DemoUserSeeder::class);
 

@@ -9,14 +9,15 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      *
-     * Production only receives roles & permissions. Local/QA also gets the
-     * demo login accounts and bulk test data.
+     * Always syncs roles & permissions. Demo logins and test data follow
+     * config('seeding.demo_data') (on by default). Every seeder is idempotent,
+     * so this runs safely on every deploy.
      */
     public function run(): void
     {
         $this->call(RolePermissionSeeder::class);
 
-        if (app()->isProduction()) {
+        if (! config('seeding.demo_data')) {
             return;
         }
 

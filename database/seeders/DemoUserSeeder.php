@@ -13,11 +13,11 @@ class DemoUserSeeder extends Seeder
 {
     /**
      * One demo account per system role: <role>@gurunanak.test / password.
-     * Never runs in production.
+     * Skipped when config('seeding.demo_data') is false (SEED_DEMO_DATA=false).
      */
     public function run(RbacMatrix $matrix): void
     {
-        if (app()->isProduction()) {
+        if (! config('seeding.demo_data')) {
             return;
         }
 
