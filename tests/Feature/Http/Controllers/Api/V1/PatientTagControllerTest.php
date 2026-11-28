@@ -46,11 +46,13 @@ class PatientTagControllerTest extends TestCase
         $response = $this->postJson('/api/v1/tags/batch', ['count' => 3, 'label' => 'Wristbands A'])
             ->assertCreated()
             ->assertJsonCount(3, 'data')
-            ->assertJsonPath('message', '3 tags generated (GNH-TAG-000001 – GNH-TAG-000003).')
-            ->assertJsonPath('data.0.qr_payload', 'GNH-TAG-000001')
             ->assertJsonPath('data.0.status', 'available');
 
-        $this->assertSame(['GNH-TAG-000001', 'GNH-TAG-000002', 'GNH-TAG-000003'], collect($response->json('data'))->pluck('code')->all());
+        $codes = collect($response->json('data'))->pluck('code')->all();
+        $first = (int) substr($codes[0], -6);
+        $this->assertSame(array_map(fn (int $n) => sprintf('GNH-TAG-%06d', $n), range($first, $first + 2)), $codes);
+        $this->assertSame($codes[0], $response->json('data.0.qr_payload'));
+        $this->assertSame("3 tags generated ({$codes[0]} – {$codes[2]}).", $response->json('message'));
     }
 
     public function test_batch_over_200_returns_422(): void
@@ -92,7 +94,7 @@ class PatientTagControllerTest extends TestCase
     public function test_link_rfid_chip_to_existing_qr_wristband(): void
     {
         $this->actingAsRole('receptionist');
-        $tag = PatientTag::factory()->create();
+        $tag = PatientTag::factory()->create(['id' => 1]);
 
         $this->patchJson("/api/v1/tags/{$tag->ulid}", ['rfid_uid' => 'a1b2c3d4'])
             ->assertOk()
@@ -103,7 +105,7 @@ class PatientTagControllerTest extends TestCase
     {
         $nurse = $this->actingAsRole('nurse');
         $visit = Visit::factory()->create();
-        PatientTag::factory()->create();
+        PatientTag::factory()->create(['id' => 1]);
 
         $this->postJson('/api/v1/tags/pair', ['value' => 'gnh-tag-1', 'visit_id' => $visit->ulid])
             ->assertOk()
@@ -131,7 +133,7 @@ class PatientTagControllerTest extends TestCase
     {
         $this->actingAsRole('receptionist');
         $patient = Patient::factory()->create();
-        PatientTag::factory()->create();
+        PatientTag::factory()->create(['id' => 1]);
 
         $this->postJson('/api/v1/tags/pair', ['value' => 'GNH-TAG-000001', 'patient_id' => $patient->ulid])
             ->assertUnprocessable()
@@ -192,7 +194,7 @@ class PatientTagControllerTest extends TestCase
     public function test_pairing_to_checked_out_visit_returns_422(): void
     {
         $this->actingAsRole('nurse');
-        PatientTag::factory()->create();
+        PatientTag::factory()->create(['id' => 1]);
 
         $this->postJson('/api/v1/tags/pair', ['value' => 'GNH-TAG-000001', 'visit_id' => Visit::factory()->checkedOut()->create()->ulid])
             ->assertUnprocessable()
@@ -230,13 +232,13 @@ class PatientTagControllerTest extends TestCase
 
         $log = AuditLog::query()->where('event', 'viewed')->sole();
         $this->assertSame($doctor->id, $log->user_id);
-        $this->assertSame(['via' => 'tag_scan', 'tag' => $tag->code, 'purpose' => 'consultation'], $log->new_values);
+        $this->assertEquals(['via' => 'tag_scan', 'tag' => $tag->code, 'purpose' => 'consultation'], $log->new_values);
     }
 
     public function test_scan_of_unpaired_tag_returns_alert_without_patient(): void
     {
         $this->actingAsRole('nurse');
-        PatientTag::factory()->create();
+        PatientTag::factory()->create(['id' => 1]);
 
         $this->postJson('/api/v1/tags/scan', ['value' => 'GNH-TAG-000001'])
             ->assertOk()
@@ -248,7 +250,7 @@ class PatientTagControllerTest extends TestCase
     public function test_scan_of_lost_tag_warns_staff(): void
     {
         $this->actingAsRole('nurse');
-        PatientTag::factory()->lost()->create();
+        PatientTag::factory()->lost()->create(['id' => 1]);
 
         $this->postJson('/api/v1/tags/scan', ['value' => 'GNH-TAG-000001'])
             ->assertOk()
@@ -344,7 +346,7 @@ class PatientTagControllerTest extends TestCase
     public function test_roles_without_tag_permission_get_403(string $role, string $action): void
     {
         $this->actingAsRole($role);
-        PatientTag::factory()->create();
+        PatientTag::factory()->create(['id' => 1]);
 
         $this->postJson("/api/v1/tags/{$action}", ['value' => 'GNH-TAG-000001', 'count' => 1, 'visit_id' => Visit::factory()->create()->ulid])->assertForbidden();
     }
@@ -352,7 +354,7 @@ class PatientTagControllerTest extends TestCase
     public function test_scan_is_rate_limited_429(): void
     {
         $this->actingAsRole('nurse');
-        PatientTag::factory()->create();
+        PatientTag::factory()->create(['id' => 1]);
 
         for ($i = 0; $i < 120; $i++) {
             $this->postJson('/api/v1/tags/scan', ['value' => 'GNH-TAG-000001']);

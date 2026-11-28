@@ -32,7 +32,7 @@ class TagResolverTest extends TestCase
     #[DataProvider('scannedValues')]
     public function test_resolves_every_scanner_format_to_the_same_tag(string $value): void
     {
-        $tag = PatientTag::factory()->withRfid('04A1B2C3D4E5F6')->create();
+        $tag = PatientTag::factory()->withRfid('04A1B2C3D4E5F6')->create(['id' => 1]);
 
         $this->assertTrue(app(TagResolver::class)->resolve($value)?->is($tag));
     }

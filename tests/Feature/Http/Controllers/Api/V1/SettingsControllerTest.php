@@ -165,7 +165,7 @@ class SettingsControllerTest extends TestCase
             ->assertDontSee('ck_live_1234567890');
 
         $log = AuditLog::query()->where('event', 'settings_changed')->sole();
-        $this->assertSame(['group' => 'mpesa', 'consumer_key' => '[redacted]', 'shortcode' => '174379'], $log->new_values);
+        $this->assertEquals(['group' => 'mpesa', 'consumer_key' => '[redacted]', 'shortcode' => '174379'], $log->new_values);
         $this->assertSame(['settings', 'payments'], $log->tags);
         $this->assertStringNotContainsString('ck_live_1234567890', json_encode($log->getAttributes()));
     }

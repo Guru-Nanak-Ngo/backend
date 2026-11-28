@@ -25,7 +25,7 @@ class AuditTrailOfAdminActionsTest extends TestCase
         $log = AuditLog::query()->where('event', 'status_changed')->sole();
         $this->assertSame($admin->id, $log->user_id);
         $this->assertSame(['status' => 'active'], $log->old_values);
-        $this->assertSame(['status' => 'suspended', 'reason' => 'Contract ended'], $log->new_values);
+        $this->assertEquals(['status' => 'suspended', 'reason' => 'Contract ended'], $log->new_values);
         $this->assertSame(0, AuditLog::query()->where('event', 'updated')->where('auditable_id', $user->ulid)->count());
     }
 

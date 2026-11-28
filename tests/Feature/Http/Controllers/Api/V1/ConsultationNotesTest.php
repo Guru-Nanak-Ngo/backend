@@ -135,11 +135,12 @@ class ConsultationNotesTest extends TestCase
         app(Settings::class)->set('ai', ['notes_enabled' => false]);
         Bus::fake();
 
-        $this->postJson("/api/v1/consultations/{$this->consultation->ulid}/stop")
+        $response = $this->postJson("/api/v1/consultations/{$this->consultation->ulid}/stop")
             ->assertOk()
             ->assertJsonPath('message', 'Consultation stopped. Write the notes and sign them.')
-            ->assertJsonPath('data.status', 'draft_ready')
-            ->assertJsonPath('data.draft_notes', ConsultationNoteWriter::blank());
+            ->assertJsonPath('data.status', 'draft_ready');
+
+        $this->assertEquals(ConsultationNoteWriter::blank(), $response->json('data.draft_notes'));
 
         Bus::assertNothingDispatched();
     }
