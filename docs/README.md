@@ -87,10 +87,17 @@ Run it locally with `bash bin/release.sh`, then `php artisan optimize:clear` bef
 ## Base URL & versioning
 
 ```
-http://localhost:8000/api/v1
+https://nanak-api.techlup.co.ke/api
 ```
 
-All endpoints live under `/api/v1`. Breaking changes will ship as `/api/v2`; `v1` keeps working.
+Every endpoint is versioned under `/v1`, so the full prefix is **`https://nanak-api.techlup.co.ke/api/v1`**. All examples in these docs use it. Breaking changes will ship as `/api/v2`, and `v1` will keep working.
+
+| Environment | Base URL |
+|---|---|
+| Production | `https://nanak-api.techlup.co.ke/api/v1` |
+| Local | `http://localhost:8000/api/v1` |
+
+Clients should read the base URL from config, e.g. `VITE_API_BASE_URL` in React, or the app config / `.env` on mobile.
 
 ## Required headers
 
@@ -164,7 +171,7 @@ Validation error example:
 Public. Confirms the API is reachable.
 
 ```bash
-curl -H "Accept: application/json" http://localhost:8000/api/v1/status
+curl -H "Accept: application/json" https://nanak-api.techlup.co.ke/api/v1/status
 ```
 
 ```json

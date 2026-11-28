@@ -33,7 +33,7 @@ Rate limit: **5 attempts per minute** per email + IP. After that the endpoint re
 | `device_name` | string | required, max 100. Shown in the session list, e.g. "Chrome on Reception PC" or "Pixel 9" | `Pixel 9` |
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/auth/login \
+curl -X POST https://nanak-api.techlup.co.ke/api/v1/auth/login \
   -H "Accept: application/json" -H "Content-Type: application/json" \
   -d '{"email":"doctor@gurunanak.test","password":"password","device_name":"Pixel 9"}'
 ```
@@ -84,7 +84,7 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
 Returns the same `user`, `roles` and `permissions` as login, without a token. Call it on app start to refresh permissions, since an admin may have changed the user's role.
 
 ```bash
-curl http://localhost:8000/api/v1/auth/me -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
+curl https://nanak-api.techlup.co.ke/api/v1/auth/me -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
 ```
 
 Errors: `401` when the token is missing, invalid, revoked or expired.
@@ -96,7 +96,7 @@ Errors: `401` when the token is missing, invalid, revoked or expired.
 Revokes **only the token used for this request**. The user's other devices stay logged in.
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/auth/logout -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
+curl -X POST https://nanak-api.techlup.co.ke/api/v1/auth/logout -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -122,7 +122,7 @@ Revokes **every** token of the user, including the current one. Use it for "Log 
 | `password_confirmation` | string | must equal `password` |
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/auth/change-password \
+curl -X POST https://nanak-api.techlup.co.ke/api/v1/auth/change-password \
   -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
   -d '{"current_password":"password","password":"NewSecret456","password_confirmation":"NewSecret456"}'
 ```

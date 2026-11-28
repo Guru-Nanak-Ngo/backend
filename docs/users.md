@@ -51,7 +51,7 @@ Every endpoint requires `Authorization: Bearer <token>`. Users are addressed by 
 | `page` | int | |
 
 ```bash
-curl "http://localhost:8000/api/v1/users?role=nurse&status=active&sort=name&direction=asc" \
+curl "https://nanak-api.techlup.co.ke/api/v1/users?role=nurse&status=active&sort=name&direction=asc" \
   -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -83,7 +83,7 @@ Any other `sort` value returns `422` with `errors.sort: ["The selected sort is i
 Any other fields are ignored.
 
 ```bash
-curl -X POST http://localhost:8000/api/v1/users \
+curl -X POST https://nanak-api.techlup.co.ke/api/v1/users \
   -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
   -d '{"name":"Dr. Harpreet Singh","email":"harpreet@gurunanak.test","phone":"+919811111111","employee_no":"EMP-0100","password":"Secret123","password_confirmation":"Secret123","roles":["doctor"]}'
 ```
@@ -124,7 +124,7 @@ Soft delete: the record is kept for audit, the user can no longer log in, and al
 Suspending **revokes every token immediately**, so the user's web and mobile sessions end on their next request.
 
 ```bash
-curl -X PATCH http://localhost:8000/api/v1/users/01JD.../status \
+curl -X PATCH https://nanak-api.techlup.co.ke/api/v1/users/01JD.../status \
   -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
   -d '{"status":"suspended","reason":"Contract ended"}'
 ```
@@ -140,7 +140,7 @@ Replaces the user's roles. `[]` removes them all. The change takes effect on the
 | `roles` | string[] | present, each an existing role key |
 
 ```bash
-curl -X PUT http://localhost:8000/api/v1/users/01JD.../roles \
+curl -X PUT https://nanak-api.techlup.co.ke/api/v1/users/01JD.../roles \
   -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
   -d '{"roles":["doctor","receptionist"]}'
 ```

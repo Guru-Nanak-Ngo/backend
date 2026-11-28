@@ -61,11 +61,11 @@ Newest first, paginated (default 25 per page, max 100).
 
 ```bash
 # Every security-relevant event in November
-curl "http://localhost:8000/api/v1/audit-logs?tag=security&from=2026-11-01&to=2026-11-30" \
+curl "https://nanak-api.techlup.co.ke/api/v1/audit-logs?tag=security&from=2026-11-01&to=2026-11-30" \
   -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
 
 # Full history of one user account
-curl "http://localhost:8000/api/v1/audit-logs?subject_type=user&subject_id=01jdq5w8m3x1y7z2k9p4r6t0vb" \
+curl "https://nanak-api.techlup.co.ke/api/v1/audit-logs?subject_type=user&subject_id=01jdq5w8m3x1y7z2k9p4r6t0vb" \
   -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -88,7 +88,7 @@ curl "http://localhost:8000/api/v1/audit-logs?subject_type=user&subject_id=01jdq
       "user_agent": "Mozilla/5.0 ...",
       "request_id": "01JDR0B7C9...",
       "method": "PATCH",
-      "url": "https://api.gurunanak.example/api/v1/users/01jdq7.../status",
+      "url": "https://nanak-api.techlup.co.ke/api/v1/users/01jdq7.../status",
       "created_at": "2026-11-28T19:40:06+00:00"
     }
   ],

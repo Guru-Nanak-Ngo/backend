@@ -118,7 +118,7 @@ The server still enforces every permission. A forbidden call returns **403** `"Y
 ### GET `/api/v1/roles`
 
 ```bash
-curl http://localhost:8000/api/v1/roles -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
+curl https://nanak-api.techlup.co.ke/api/v1/roles -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
@@ -184,7 +184,7 @@ Replaces **all** permissions of the role.
 | `permissions` | string[] | present (may be `[]`), each must be an existing permission name |
 
 ```bash
-curl -X PUT http://localhost:8000/api/v1/roles/nurse/permissions \
+curl -X PUT https://nanak-api.techlup.co.ke/api/v1/roles/nurse/permissions \
   -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
   -d '{"permissions":["patients.view","appointments.view","medical_records.view"]}'
 ```
