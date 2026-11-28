@@ -203,6 +203,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('mpesa/rotate-callback-token', 'rotateMpesaCallbackToken')->name('mpesa.rotate');
             Route::post('ai/test-claude', 'testClaude')->name('ai.test-claude');
             Route::post('ai/test-speech', 'testSpeech')->name('ai.test-speech');
+            Route::get('ai-agent/token', 'aiAgentToken')->name('ai-agent.token');
+            Route::post('ai-agent/token', 'generateAiAgentToken')->name('ai-agent.token.generate');
+            Route::delete('ai-agent/token', 'revokeAiAgentToken')->name('ai-agent.token.revoke');
             Route::get('{group}', 'show')->name('show');
             Route::put('{group}', 'update')->name('update');
         });

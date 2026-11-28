@@ -147,6 +147,8 @@ curl "https://nanak-api.techlup.co.ke/api/v1/appointments?status=pending&from=20
 | `staff_notes` | ≤5000, internal |
 | `walk_in` | bool. Sets channel `walk_in` |
 
+Channel is `staff` by default, `walk_in` with `walk_in: true`, and `ai_agent` when the AI phone agent's token books (see [ai-agent.md](ai-agent.md)).
+
 ```bash
 curl -X POST https://nanak-api.techlup.co.ke/api/v1/appointments \
   -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \

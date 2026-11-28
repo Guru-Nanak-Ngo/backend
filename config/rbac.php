@@ -152,6 +152,15 @@ return [
             ],
         ],
 
+        'ai_agent' => [
+            'label' => 'AI Booking Agent',
+            'description' => 'Service account for the AI phone agent: finds patients and books, reschedules or cancels appointments. Token managed in settings.',
+            'permissions' => [
+                'departments.view', 'schedules.view', 'patients.view', 'patients.create',
+                'appointments.view', 'appointments.create', 'appointments.cancel', 'appointments.reschedule',
+            ],
+        ],
+
         'patient' => [
             'label' => 'Patient',
             'description' => 'Mobile/web self-service: own profile, appointments, records and bills.',

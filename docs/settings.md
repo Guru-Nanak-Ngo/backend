@@ -187,3 +187,7 @@ Generates a new secret callback URL (`data.callback_url`). The old URL stops wor
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `require_wristband_scan_for_collection` | bool | `false` | Lab must scan the patient's wristband (QR/RFID) in `POST /lab-orders/{id}/collect` (`scan_value`). See [lab.md](lab.md#verify-the-patient-at-the-lab-scan). |
+
+## AI phone agent token
+
+`GET | POST | DELETE /api/v1/settings/ai-agent/token` generates, rotates and revokes the token the AI phone agent uses to book appointments. See [ai-agent.md](ai-agent.md).

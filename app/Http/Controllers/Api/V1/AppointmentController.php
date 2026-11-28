@@ -16,6 +16,7 @@ use App\Models\Appointment;
 use App\Models\Department;
 use App\Models\Patient;
 use App\Models\Practitioner;
+use App\Services\AiAgent\AiAgentAccess;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -79,7 +80,11 @@ class AppointmentController extends Controller
                     ? Department::query()->where('slug', $request->input('department'))->firstOrFail()
                     : null,
                 start: CarbonImmutable::parse($request->input('start_at'))->setTimezone(config('app.timezone')),
-                channel: $request->boolean('walk_in') ? AppointmentChannel::WalkIn : AppointmentChannel::Staff,
+                channel: match (true) {
+                    $request->boolean('walk_in') => AppointmentChannel::WalkIn,
+                    $request->user()->hasRole(AiAgentAccess::ROLE) => AppointmentChannel::AiAgent,
+                    default => AppointmentChannel::Staff,
+                },
                 visitType: VisitType::tryFrom((string) $request->input('visit_type')) ?? VisitType::New,
                 reason: $request->input('reason'),
                 actor: $request->user(),
@@ -121,7 +126,11 @@ class AppointmentController extends Controller
         return $existing ?? Patient::query()->create([
             ...$data,
             'phone' => PhoneNumber::normalize($data['phone']),
-            'source' => $request->boolean('walk_in') ? 'walk_in' : 'staff',
+            'source' => match (true) {
+                $request->boolean('walk_in') => 'walk_in',
+                $request->user()->hasRole(AiAgentAccess::ROLE) => 'ai_agent',
+                default => 'staff',
+            },
             'registered_by' => $request->user()->id,
         ])->refresh();
     }

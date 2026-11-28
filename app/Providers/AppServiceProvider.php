@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Models\Visit;
 use App\Models\VitalSign;
 use App\Policies\RolePolicy;
+use App\Services\AiAgent\AiAgentAccess;
 use App\Services\RbacMatrix;
 use App\Services\Sha\MockShaGateway;
 use App\Services\Sha\ShaGateway;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -52,6 +54,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Sanctum::authenticateAccessTokensUsing(AiAgentAccess::validate(...));
+
         Gate::before(fn ($user) => $user->hasRole(app(RbacMatrix::class)->superAdminRole()) ? true : null);
         Gate::policy(Role::class, RolePolicy::class);
 

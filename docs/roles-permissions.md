@@ -21,101 +21,102 @@ Access control uses [spatie/laravel-permission](https://spatie.be/docs/laravel-p
 | `pharmacist` | PH | Pharmacist | Pharmacy stock, dispensing |
 | `lab_technician` | LT | Lab Technician | Lab orders and results |
 | `accountant` | AC | Accountant | Billing, refunds, financial reports |
+| `ai_agent` | AI | AI Booking Agent | Service account for the AI phone agent: book, reschedule, cancel (token from settings, see [ai-agent.md](ai-agent.md)) |
 | `patient` | PT | Patient | Self-service (mobile/web): own data only |
 
 ## Full matrix
 
 This table is generated from `config/rbac.php`. Regenerate it whenever that file changes.
 
-| Permission | SA | HA | DR | NU | RE | PH | LT | AC | PT |
-|---|---|---|---|---|---|---|---|---|---|
-| `users.view` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `users.create` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `users.update` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `users.delete` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `users.suspend` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `users.assign_roles` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `roles.view` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `roles.update` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `patients.view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · |
-| `patients.create` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
-| `patients.update` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
-| `patients.delete` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `patients.register` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
-| `patients.merge` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
-| `patients.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `patients.update_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `departments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
-| `departments.manage` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `schedules.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
-| `schedules.manage` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `schedules.manage_own` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `visits.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
-| `visits.open` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
-| `visits.update` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
-| `visits.checkout` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
-| `tags.view` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
-| `tags.manage` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
-| `tags.assign` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
-| `tags.scan` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | · |
-| `vitals.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
-| `vitals.record` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
-| `triage.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
-| `triage.perform` | ✅ | · | · | ✅ | · | · | · | · | · |
-| `consultations.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
-| `consultations.conduct` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `consultations.sign` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `appointments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · |
-| `appointments.create` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
-| `appointments.update` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
-| `appointments.cancel` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
-| `appointments.approve` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
-| `appointments.check_in` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
-| `appointments.start` | ✅ | ✅ | ✅ | · | · | · | · | · | · |
-| `appointments.complete` | ✅ | ✅ | ✅ | · | · | · | · | · | · |
-| `appointments.mark_no_show` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
-| `appointments.reschedule` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
-| `appointments.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `appointments.create_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `appointments.cancel_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `appointments.reschedule_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `medical_records.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
-| `medical_records.create` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
-| `medical_records.update` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
-| `medical_records.delete` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `medical_records.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `prescriptions.view` | ✅ | ✅ | ✅ | ✅ | · | ✅ | · | · | · |
-| `prescriptions.create` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `prescriptions.update` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `prescriptions.delete` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `prescriptions.dispense` | ✅ | · | · | · | · | ✅ | · | · | · |
-| `prescriptions.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `lab_orders.view` | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · | · |
-| `lab_orders.create` | ✅ | · | ✅ | · | · | · | · | · | · |
-| `lab_orders.update` | ✅ | · | ✅ | · | · | · | ✅ | · | · |
-| `lab_orders.delete` | ✅ | · | · | · | · | · | · | · | · |
-| `lab_orders.collect` | ✅ | · | · | ✅ | · | · | ✅ | · | · |
-| `lab_orders.record_results` | ✅ | · | · | · | · | · | ✅ | · | · |
-| `lab_orders.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `pharmacy.view` | ✅ | ✅ | · | · | · | ✅ | · | ✅ | · |
-| `pharmacy.create` | ✅ | · | · | · | · | ✅ | · | · | · |
-| `pharmacy.update` | ✅ | · | · | · | · | ✅ | · | · | · |
-| `pharmacy.delete` | ✅ | · | · | · | · | ✅ | · | · | · |
-| `payments.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · |
-| `payments.collect` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · |
-| `payments.waive` | ✅ | ✅ | · | · | · | · | · | ✅ | · |
-| `billing.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · |
-| `billing.create` | ✅ | · | · | · | ✅ | · | · | ✅ | · |
-| `billing.update` | ✅ | · | · | · | ✅ | · | · | ✅ | · |
-| `billing.delete` | ✅ | · | · | · | · | · | · | ✅ | · |
-| `billing.refund` | ✅ | · | · | · | · | · | · | ✅ | · |
-| `billing.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
-| `reports.view` | ✅ | ✅ | ✅ | · | · | · | · | ✅ | · |
-| `reports.export` | ✅ | ✅ | · | · | · | · | · | ✅ | · |
-| `audit_logs.view` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `settings.view` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `settings.update` | ✅ | ✅ | · | · | · | · | · | · | · |
-| `settings.manage_payments` | ✅ | ✅ | · | · | · | · | · | · | · |
+| Permission | SA | HA | DR | NU | RE | PH | LT | AC | AI | PT |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `users.view` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `users.create` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `users.update` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `users.delete` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `users.suspend` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `users.assign_roles` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `roles.view` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `roles.update` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `patients.view` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · |
+| `patients.create` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | ✅ | · |
+| `patients.update` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
+| `patients.delete` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `patients.register` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `patients.merge` | ✅ | ✅ | · | · | ✅ | · | · | · | · | · |
+| `patients.view_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `patients.update_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `departments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | ✅ | · |
+| `departments.manage` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `schedules.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | ✅ | · |
+| `schedules.manage` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `schedules.manage_own` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `visits.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
+| `visits.open` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `visits.update` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · | · |
+| `visits.checkout` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `tags.view` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `tags.manage` | ✅ | ✅ | · | · | ✅ | · | · | · | · | · |
+| `tags.assign` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `tags.scan` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · |
+| `vitals.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · | · |
+| `vitals.record` | ✅ | · | ✅ | ✅ | · | · | · | · | · | · |
+| `triage.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
+| `triage.perform` | ✅ | · | · | ✅ | · | · | · | · | · | · |
+| `consultations.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · | · |
+| `consultations.conduct` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `consultations.sign` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `appointments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | ✅ | · |
+| `appointments.create` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | ✅ | · |
+| `appointments.update` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · | · |
+| `appointments.cancel` | ✅ | ✅ | · | · | ✅ | · | · | · | ✅ | · |
+| `appointments.approve` | ✅ | ✅ | · | · | ✅ | · | · | · | · | · |
+| `appointments.check_in` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `appointments.start` | ✅ | ✅ | ✅ | · | · | · | · | · | · | · |
+| `appointments.complete` | ✅ | ✅ | ✅ | · | · | · | · | · | · | · |
+| `appointments.mark_no_show` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · | · |
+| `appointments.reschedule` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | ✅ | · |
+| `appointments.view_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `appointments.create_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `appointments.cancel_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `appointments.reschedule_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `medical_records.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · | · |
+| `medical_records.create` | ✅ | · | ✅ | ✅ | · | · | · | · | · | · |
+| `medical_records.update` | ✅ | · | ✅ | ✅ | · | · | · | · | · | · |
+| `medical_records.delete` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `medical_records.view_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `prescriptions.view` | ✅ | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
+| `prescriptions.create` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `prescriptions.update` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `prescriptions.delete` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `prescriptions.dispense` | ✅ | · | · | · | · | ✅ | · | · | · | · |
+| `prescriptions.view_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `lab_orders.view` | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · | · | · |
+| `lab_orders.create` | ✅ | · | ✅ | · | · | · | · | · | · | · |
+| `lab_orders.update` | ✅ | · | ✅ | · | · | · | ✅ | · | · | · |
+| `lab_orders.delete` | ✅ | · | · | · | · | · | · | · | · | · |
+| `lab_orders.collect` | ✅ | · | · | ✅ | · | · | ✅ | · | · | · |
+| `lab_orders.record_results` | ✅ | · | · | · | · | · | ✅ | · | · | · |
+| `lab_orders.view_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `pharmacy.view` | ✅ | ✅ | · | · | · | ✅ | · | ✅ | · | · |
+| `pharmacy.create` | ✅ | · | · | · | · | ✅ | · | · | · | · |
+| `pharmacy.update` | ✅ | · | · | · | · | ✅ | · | · | · | · |
+| `pharmacy.delete` | ✅ | · | · | · | · | ✅ | · | · | · | · |
+| `payments.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · | · |
+| `payments.collect` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · | · |
+| `payments.waive` | ✅ | ✅ | · | · | · | · | · | ✅ | · | · |
+| `billing.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · | · |
+| `billing.create` | ✅ | · | · | · | ✅ | · | · | ✅ | · | · |
+| `billing.update` | ✅ | · | · | · | ✅ | · | · | ✅ | · | · |
+| `billing.delete` | ✅ | · | · | · | · | · | · | ✅ | · | · |
+| `billing.refund` | ✅ | · | · | · | · | · | · | ✅ | · | · |
+| `billing.view_own` | ✅ | · | · | · | · | · | · | · | · | ✅ |
+| `reports.view` | ✅ | ✅ | ✅ | · | · | · | · | ✅ | · | · |
+| `reports.export` | ✅ | ✅ | · | · | · | · | · | ✅ | · | · |
+| `audit_logs.view` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `settings.view` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `settings.update` | ✅ | ✅ | · | · | · | · | · | · | · | · |
+| `settings.manage_payments` | ✅ | ✅ | · | · | · | · | · | · | · | · |
 
 ## Changing the matrix
 

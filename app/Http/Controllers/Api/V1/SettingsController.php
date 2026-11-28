@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpdateSettingsRequest;
 use App\Http\Responses\ApiResponse;
 use App\Services\Ai\ClaudeClient;
+use App\Services\AiAgent\AiAgentAccess;
 use App\Services\AuditLogger;
 use App\Services\Mpesa\DarajaClient;
 use App\Services\Mpesa\MpesaException;
@@ -115,6 +116,48 @@ class SettingsController extends Controller
         $audit->log(AuditEvent::SettingsChanged, null, null, ['group' => 'mpesa', 'callback_token' => '[redacted]'], ['settings', 'payments']);
 
         return ApiResponse::success(['callback_url' => $this->settings->mpesaCallbackUrl()], 'Callback URL rotated.');
+    }
+
+    /**
+     * AI phone agent access token: status only, the token itself is never shown again.
+     */
+    public function aiAgentToken(AiAgentAccess $agent): JsonResponse
+    {
+        Gate::authorize('settings.update');
+
+        return ApiResponse::success($agent->status());
+    }
+
+    /**
+     * Generate (or rotate) the AI agent token. The plain-text token is returned once.
+     */
+    public function generateAiAgentToken(Request $request, AiAgentAccess $agent): JsonResponse
+    {
+        Gate::authorize('settings.update');
+        $data = $request->validate(['expires_in_days' => ['nullable', 'integer', 'min:1', 'max:730']]);
+
+        $rotating = $agent->currentToken() !== null;
+        $token = $agent->issue($request->user(), $data['expires_in_days'] ?? null);
+
+        return ApiResponse::created([
+            'token' => $token,
+            ...$agent->status(),
+            'usage' => [
+                'base_url' => url('/api/v1'),
+                'header' => 'Authorization: Bearer <token>',
+            ],
+        ], $rotating
+            ? 'New AI agent token generated. The previous token no longer works. Copy this token now: it will not be shown again.'
+            : 'AI agent token generated. Copy this token now: it will not be shown again.');
+    }
+
+    public function revokeAiAgentToken(Request $request, AiAgentAccess $agent): JsonResponse
+    {
+        Gate::authorize('settings.update');
+
+        return $agent->revoke($request->user())
+            ? ApiResponse::success($agent->status(), 'AI agent token revoked. The agent can no longer book appointments.')
+            : ApiResponse::error('There is no AI agent token to revoke.', 404);
     }
 
     /**

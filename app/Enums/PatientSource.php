@@ -11,4 +11,5 @@ enum PatientSource: string
     case WalkIn = 'walk_in';
     case Public = 'public';
     case PatientApp = 'patient_app';
+    case AiAgent = 'ai_agent';
 }

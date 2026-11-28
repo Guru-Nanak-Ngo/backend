@@ -21,6 +21,7 @@ Backend API for the Guru Nanak Hospital Management System. It serves the **React
 | Nurse triage & vital signs (NEWS2) | [triage.md](triage.md) |
 | Doctor consultations & AI notes (Take Notes app, mic streaming, Claude) | [consultations.md](consultations.md) |
 | Laboratory: orders, samples, results | [lab.md](lab.md) |
+| AI phone agent: access token & booking | [ai-agent.md](ai-agent.md) |
 | Patient identification tags (QR / RFID) | [patient-tags.md](patient-tags.md) |
 
 ---

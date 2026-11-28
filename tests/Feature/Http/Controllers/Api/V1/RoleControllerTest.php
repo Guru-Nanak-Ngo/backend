@@ -14,7 +14,7 @@ class RoleControllerTest extends TestCase
     {
         $this->actingAsRole('hospital_admin');
 
-        $response = $this->getJson('/api/v1/roles')->assertOk()->assertJsonCount(9, 'data');
+        $response = $this->getJson('/api/v1/roles')->assertOk()->assertJsonCount(10, 'data');
 
         $doctor = collect($response->json('data'))->firstWhere('name', 'doctor');
         $this->assertSame('Doctor', $doctor['label']);

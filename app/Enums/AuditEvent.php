@@ -59,4 +59,6 @@ enum AuditEvent: string
     case LabResultsRecorded = 'lab_results_recorded';
     case LabOrderCancelled = 'lab_order_cancelled';
     case LabPatientVerified = 'lab_patient_verified';
+    case AiAgentTokenGenerated = 'ai_agent_token_generated';
+    case AiAgentTokenRevoked = 'ai_agent_token_revoked';
 }

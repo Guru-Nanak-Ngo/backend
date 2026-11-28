@@ -8,6 +8,7 @@ enum AppointmentChannel: string
     case PatientApp = 'patient_app';
     case Staff = 'staff';
     case WalkIn = 'walk_in';
+    case AiAgent = 'ai_agent';
 
     /**
      * Booked by the patient themselves (patient booking rules apply).
