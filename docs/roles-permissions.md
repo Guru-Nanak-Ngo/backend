@@ -43,13 +43,25 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `patients.delete` | ✅ | ✅ | · | · | · | · | · | · | · |
 | `patients.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `patients.update_own` | ✅ | · | · | · | · | · | · | · | ✅ |
+| `departments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
+| `departments.manage` | ✅ | ✅ | · | · | · | · | · | · | · |
+| `schedules.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
+| `schedules.manage` | ✅ | ✅ | · | · | · | · | · | · | · |
+| `schedules.manage_own` | ✅ | · | ✅ | · | · | · | · | · | · |
 | `appointments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · |
 | `appointments.create` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
 | `appointments.update` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
 | `appointments.cancel` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
+| `appointments.approve` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
+| `appointments.check_in` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
+| `appointments.start` | ✅ | ✅ | ✅ | · | · | · | · | · | · |
+| `appointments.complete` | ✅ | ✅ | ✅ | · | · | · | · | · | · |
+| `appointments.mark_no_show` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
+| `appointments.reschedule` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
 | `appointments.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `appointments.create_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `appointments.cancel_own` | ✅ | · | · | · | · | · | · | · | ✅ |
+| `appointments.reschedule_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `medical_records.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
 | `medical_records.create` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
 | `medical_records.update` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
@@ -71,6 +83,9 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `pharmacy.create` | ✅ | · | · | · | · | ✅ | · | · | · |
 | `pharmacy.update` | ✅ | · | · | · | · | ✅ | · | · | · |
 | `pharmacy.delete` | ✅ | · | · | · | · | ✅ | · | · | · |
+| `payments.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · |
+| `payments.collect` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · |
+| `payments.waive` | ✅ | ✅ | · | · | · | · | · | ✅ | · |
 | `billing.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · |
 | `billing.create` | ✅ | · | · | · | ✅ | · | · | ✅ | · |
 | `billing.update` | ✅ | · | · | · | ✅ | · | · | ✅ | · |
@@ -82,6 +97,7 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `audit_logs.view` | ✅ | ✅ | · | · | · | · | · | · | · |
 | `settings.view` | ✅ | ✅ | · | · | · | · | · | · | · |
 | `settings.update` | ✅ | ✅ | · | · | · | · | · | · | · |
+| `settings.manage_payments` | ✅ | ✅ | · | · | · | · | · | · | · |
 
 ## Changing the matrix
 

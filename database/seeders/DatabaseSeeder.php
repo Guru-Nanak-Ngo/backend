@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DemoUserSeeder::class,
             TestDataSeeder::class,
+            ClinicSeeder::class,
+            AppointmentSeeder::class,
         ]);
     }
 }

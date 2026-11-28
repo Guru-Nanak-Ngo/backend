@@ -9,6 +9,12 @@ Backend API for the Guru Nanak Hospital Management System. It serves the **React
 | Users | [users.md](users.md) |
 | Roles & permissions (role matrix) | [roles-permissions.md](roles-permissions.md) |
 | Audit logs | [audit-logs.md](audit-logs.md) |
+| Admin settings (booking rules, fees, M-Pesa credentials) | [settings.md](settings.md) |
+| Patients registry | [patients.md](patients.md) |
+| Departments, doctors, schedules & availability | [departments-schedules.md](departments-schedules.md) |
+| Appointments (staff + patient app) | [appointments.md](appointments.md) |
+| Public booking page API | [public-booking.md](public-booking.md) |
+| Fees, payments & M-Pesa STK push | [payments-mpesa.md](payments-mpesa.md) |
 
 ---
 
@@ -33,6 +39,7 @@ Environment keys specific to this app:
 | `CORS_ALLOWED_ORIGINS` | Comma-separated list overriding `FRONTEND_URL` | — |
 | `SANCTUM_EXPIRATION` | Token lifetime in minutes | `10080` (7 days) |
 | `AUDIT_RETENTION_DAYS` | Enables `audit:prune` (min 365) | empty = never prune |
+| `APP_TIMEZONE` | Hospital time zone; all slots and timestamps use it | `Africa/Nairobi` |
 
 ## Seed data
 
@@ -42,7 +49,9 @@ Environment keys specific to this app:
 |---|---|---|
 | `RolePermissionSeeder` | all | Roles & permissions from `config/rbac.php` (same as `rbac:sync`) |
 | `DemoUserSeeder` | non-production | One login per role, password `password` |
-| `TestDataSeeder` | non-production | 60 active staff across roles, 1 suspended per staff role, 100 patients, 3 soft-deleted nurses |
+| `TestDataSeeder` | non-production | 60 active staff across roles, 1 suspended per staff role, 100 patient-app users with linked records, 80 walk-in + 20 online patients, 3 soft-deleted nurses |
+| `ClinicSeeder` | non-production | 8 departments, a practitioner profile + Mon–Fri 08:00–13:00 & 14:00–17:00 / Sat 09:00–13:00 schedule for every doctor, Jamhuri Day closure, sample prices (fees stay **off**) |
+| `AppointmentSeeder` | non-production | 150 appointments over ±14 days in every status, with timelines |
 
 Demo logins (all with password `password`):
 
