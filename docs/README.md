@@ -32,6 +32,30 @@ Environment keys specific to this app:
 | `FRONTEND_URL` | React dev origin allowed by CORS | `http://localhost:5173` |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated list overriding `FRONTEND_URL` | — |
 
+## Deployment (Procfile & release script)
+
+`Procfile` defines the process types. It works on Heroku-style platforms such as Heroku, Dokku and Render, using the PHP buildpack:
+
+| Process | Command | Purpose |
+|---|---|---|
+| `release` | `bash bin/release.sh` | Runs once per deploy, before the new code takes traffic |
+| `web` | `vendor/bin/heroku-php-apache2 public/` | HTTP API |
+| `worker` | `php artisan queue:work --tries=3 --timeout=90` | Queued jobs (mail, notifications, exports) |
+| `scheduler` | `php artisan schedule:work` | Scheduled tasks |
+
+`bin/release.sh` is idempotent and stops at the first failing step. In order, it:
+
+1. Fails fast if `APP_KEY` is missing
+2. Clears stale caches (`optimize:clear`)
+3. Runs `migrate --force`
+4. Runs `rbac:sync`, applying `config/rbac.php` to roles and permissions
+5. Seeds demo data, only with `SEED_DEMO=true`, and refuses when `APP_ENV=production`
+6. Runs `storage:link`
+7. Caches config, routes, views and events (`optimize`)
+8. Runs `queue:restart`, so workers pick up the new code
+
+Run it locally with `bash bin/release.sh`, then `php artisan optimize:clear` before developing again.
+
 ## Base URL & versioning
 
 ```
