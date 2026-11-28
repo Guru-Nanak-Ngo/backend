@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\UserRoleController;
+use App\Http\Controllers\Api\V1\UserStatusController;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\Route;
 
@@ -29,5 +34,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('logout-all', 'logoutAll')->name('logout-all');
             Route::post('change-password', 'changePassword')->name('change-password');
         });
+
+        Route::apiResource('users', UserController::class);
+        Route::patch('users/{user}/status', UserStatusController::class)->name('users.status');
+        Route::put('users/{user}/roles', UserRoleController::class)->name('users.roles');
+
+        Route::get('permissions', PermissionController::class)->name('permissions.index');
+        Route::get('roles/matrix', [RoleController::class, 'matrix'])->name('roles.matrix');
+        Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::get('roles/{role:name}', [RoleController::class, 'show'])->name('roles.show');
+        Route::put('roles/{role:name}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions');
     });
 });

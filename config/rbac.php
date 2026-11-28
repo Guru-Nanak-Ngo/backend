@@ -1,0 +1,137 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Role & permission matrix (single source of truth)
+|--------------------------------------------------------------------------
+|
+| Permissions are named "<module>.<action>". Roles list their permissions
+| using exact names or wildcards:
+|   "patients.*"   every action of the patients module
+|   "*.view"       the "view" action of every module that has one
+|   "*"            everything (super_admin only)
+|
+| After editing this file run:  php artisan rbac:sync
+| (also executed by the RolePermissionSeeder). Permissions removed here are
+| deleted from the database; roles not listed here (custom roles) are kept.
+|
+| "*_own" actions mean "only records that belong to me" and are enforced by
+| each module's policy.
+*/
+
+return [
+
+    'guard' => 'web',
+
+    /*
+    | The role that bypasses every check and can only be managed by itself.
+    */
+    'super_admin_role' => 'super_admin',
+
+    'modules' => [
+        'users' => ['view', 'create', 'update', 'delete', 'suspend', 'assign_roles'],
+        'roles' => ['view', 'update'],
+        'patients' => ['view', 'create', 'update', 'delete', 'view_own', 'update_own'],
+        'appointments' => ['view', 'create', 'update', 'cancel', 'view_own', 'create_own', 'cancel_own'],
+        'medical_records' => ['view', 'create', 'update', 'delete', 'view_own'],
+        'prescriptions' => ['view', 'create', 'update', 'delete', 'dispense', 'view_own'],
+        'lab_orders' => ['view', 'create', 'update', 'delete', 'record_results', 'view_own'],
+        'pharmacy' => ['view', 'create', 'update', 'delete'],
+        'billing' => ['view', 'create', 'update', 'delete', 'refund', 'view_own'],
+        'reports' => ['view', 'export'],
+        'audit_logs' => ['view'],
+        'settings' => ['view', 'update'],
+    ],
+
+    'roles' => [
+        'super_admin' => [
+            'label' => 'Super Administrator',
+            'description' => 'Full system access, including other administrators.',
+            'permissions' => ['*'],
+        ],
+
+        'hospital_admin' => [
+            'label' => 'Hospital Administrator',
+            'description' => 'Runs the hospital: staff accounts, roles, settings, reports and oversight.',
+            'permissions' => [
+                'users.*', 'roles.*', 'settings.*', 'reports.*',
+                'patients.view', 'patients.create', 'patients.update', 'patients.delete',
+                'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
+                '*.view', 'audit_logs.view',
+            ],
+        ],
+
+        'doctor' => [
+            'label' => 'Doctor',
+            'description' => 'Consults patients, writes records, prescriptions and lab orders.',
+            'permissions' => [
+                'patients.view', 'patients.create', 'patients.update',
+                'appointments.view', 'appointments.create', 'appointments.update',
+                'medical_records.view', 'medical_records.create', 'medical_records.update', 'medical_records.delete',
+                'prescriptions.view', 'prescriptions.create', 'prescriptions.update', 'prescriptions.delete',
+                'lab_orders.view', 'lab_orders.create', 'lab_orders.update',
+                'reports.view',
+            ],
+        ],
+
+        'nurse' => [
+            'label' => 'Nurse',
+            'description' => 'Records vitals and notes, assists doctors.',
+            'permissions' => [
+                'patients.view', 'patients.create', 'patients.update',
+                'appointments.view',
+                'medical_records.view', 'medical_records.create', 'medical_records.update',
+                'prescriptions.view', 'lab_orders.view',
+            ],
+        ],
+
+        'receptionist' => [
+            'label' => 'Receptionist',
+            'description' => 'Registers patients, books appointments, raises invoices.',
+            'permissions' => [
+                'patients.view', 'patients.create', 'patients.update',
+                'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
+                'billing.view', 'billing.create', 'billing.update',
+            ],
+        ],
+
+        'pharmacist' => [
+            'label' => 'Pharmacist',
+            'description' => 'Manages pharmacy stock and dispenses prescriptions.',
+            'permissions' => [
+                'patients.view',
+                'prescriptions.view', 'prescriptions.dispense',
+                'pharmacy.*',
+            ],
+        ],
+
+        'lab_technician' => [
+            'label' => 'Lab Technician',
+            'description' => 'Processes lab orders and records results.',
+            'permissions' => [
+                'patients.view',
+                'lab_orders.view', 'lab_orders.update', 'lab_orders.record_results',
+            ],
+        ],
+
+        'accountant' => [
+            'label' => 'Accountant',
+            'description' => 'Owns billing, refunds and financial reports.',
+            'permissions' => [
+                'patients.view', 'appointments.view', 'pharmacy.view',
+                'billing.view', 'billing.create', 'billing.update', 'billing.delete', 'billing.refund',
+                'reports.view', 'reports.export',
+            ],
+        ],
+
+        'patient' => [
+            'label' => 'Patient',
+            'description' => 'Mobile/web self-service: own profile, appointments, records and bills.',
+            'permissions' => [
+                'patients.view_own', 'patients.update_own',
+                'appointments.view_own', 'appointments.create_own', 'appointments.cancel_own',
+                'medical_records.view_own', 'prescriptions.view_own', 'lab_orders.view_own', 'billing.view_own',
+            ],
+        ],
+    ],
+];

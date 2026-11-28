@@ -1,0 +1,42 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\UserStatus;
+use App\Models\User;
+use App\Services\RbacMatrix;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+
+class DemoUserSeeder extends Seeder
+{
+    /**
+     * One demo account per system role: <role>@gurunanak.test / password.
+     * Never runs in production.
+     */
+    public function run(RbacMatrix $matrix): void
+    {
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $number = 0;
+
+        foreach ($matrix->roles() as $role => $definition) {
+            $number++;
+
+            $user = User::query()->updateOrCreate(
+                ['email' => Str::replace('_', '.', $role).'@gurunanak.test'],
+                [
+                    'name' => $definition['label'],
+                    'phone' => sprintf('+9198000000%02d', $number),
+                    'employee_no' => $role === 'patient' ? null : sprintf('EMP-%04d', $number),
+                    'password' => 'password',
+                    'status' => UserStatus::Active,
+                ],
+            );
+
+            $user->syncRoles([$role]);
+        }
+    }
+}

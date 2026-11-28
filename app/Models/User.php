@@ -27,6 +27,15 @@ class User extends Authenticatable
     protected string $guard_name = 'web';
 
     /**
+     * Default attribute values (mirrors the column defaults).
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => 'active',
+    ];
+
+    /**
      * Columns that receive a generated ULID. The numeric `id` stays the primary key.
      *
      * @return list<string>
