@@ -275,7 +275,7 @@ class PublicBookingControllerTest extends TestCase
             ->assertJsonPath('data.status.value', 'cancelled')
             ->assertJsonPath('data.can_cancel', false);
 
-        $change = Appointment::query()->sole()->statusChanges()->latest('id')->first();
+        $change = Appointment::query()->sole()->statusChanges()->get()->last();
         $this->assertSame('patient', $change->actor_type->value);
         $this->assertNull($change->actor_id);
     }

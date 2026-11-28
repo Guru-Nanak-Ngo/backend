@@ -67,6 +67,7 @@ class AppointmentResource extends JsonResource
             'started_at' => $this->started_at?->toIso8601String(),
             'completed_at' => $this->completed_at?->toIso8601String(),
             'allowed_actions' => $viewer ? $this->allowedActions($viewer, $isStaff) : [],
+            'payments' => $this->when($isStaff, fn () => PaymentResource::collection($this->whenLoaded('payments'))),
             'timeline' => $this->whenLoaded('statusChanges', fn () => $this->statusChanges->map(fn (AppointmentStatusChange $change) => [
                 'event' => $change->event->value,
                 'from' => $change->from_status?->value,
@@ -110,9 +111,18 @@ class AppointmentResource extends JsonResource
             'complete' => $status === AppointmentStatus::InProgress && $viewer->can('complete', $appointment),
             'no_show' => $status === AppointmentStatus::Approved && $appointment->start_at->isPast() && $viewer->can('markNoShow', $appointment),
             'cancel' => $status->canTransitionTo(AppointmentStatus::Cancelled) && $viewer->can('cancel', $appointment),
+            'collect_payment' => $this->hasOutstandingFee() && $viewer->can('payments.collect'),
+            'waive_fee' => $this->hasOutstandingFee() && $viewer->can('payments.waive'),
         ];
 
         return array_keys(array_filter($candidates));
+    }
+
+    private function hasOutstandingFee(): bool
+    {
+        return ! $this->payment_status->isSettled()
+            && (float) $this->fee_amount > 0
+            && (! $this->status->isTerminal() || $this->status === AppointmentStatus::Completed);
     }
 
     private function passes(callable $check): bool

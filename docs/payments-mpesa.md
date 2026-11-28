@@ -94,4 +94,149 @@ While fees are off it returns `{"required": false, "amount": 0, "currency": "KES
 
 ## M-Pesa STK push
 
-_Coming in the next section of this document: credentials, callback, staff payment collection and the public payment flow._
+### 1. Set up Daraja
+
+1. Create an app on [developer.safaricom.co.ke](https://developer.safaricom.co.ke) with **Lipa na M-Pesa Online**.
+2. **Sandbox (testing):**
+   - Use your app's Consumer Key and Secret.
+   - Shortcode `174379`, passkey from the Daraja simulator page.
+   - Use a test phone number from the Daraja sandbox.
+3. **Production:** after go-live, Safaricom emails your production passkey. Use the live app's key and secret and your paybill or till number.
+4. Save the credentials. Secrets are encrypted and never shown again:
+
+```bash
+curl -X PUT https://nanak-api.techlup.co.ke/api/v1/settings/mpesa \
+  -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+  -d '{"enabled":true,"environment":"sandbox","consumer_key":"...","consumer_secret":"...","passkey":"...","shortcode":"174379","transaction_type":"CustomerPayBillOnline"}'
+```
+
+5. Click **Test connection** (`POST /api/v1/settings/mpesa/test`) to confirm Safaricom accepts the key and secret.
+6. Turn on fees: `PUT /settings/billing {"appointment_fees_enabled": true, "payment_timing": "at_booking"}`, then add pricing rules.
+
+For a **till** (Buy Goods), set `"transaction_type":"CustomerBuyGoodsOnline"`, set `shortcode` to the store number and `party_b` to the till number.
+
+### 2. Callback URL
+
+Every STK push tells Safaricom to post the result to:
+
+```
+https://nanak-api.techlup.co.ke/api/v1/payments/mpesa/callback/{secret-token}
+```
+
+The full URL is shown as `callback_url` in `GET /settings/mpesa`.
+- The token is random and can be rotated (`POST /settings/mpesa/rotate-callback-token`). A wrong token gets 404.
+- Repeated callbacks are ignored, and Safaricom always gets `{"ResultCode":0,"ResultDesc":"Accepted"}`.
+- The server must be reachable over **HTTPS from the internet**, so localhost callbacks won't arrive.
+- If a callback is lost, the system asks Daraja directly: automatically when the patient page polls `payment-status`, or when staff press **Check status** (`POST /payments/{id}/query`).
+
+### 3. What patients see
+
+What's shown on the prompt:
+- **Account reference:** `account_reference_prefix` + booking code, e.g. `GNH7K3QX9`
+- **Amount:** the fee rounded up to whole shillings
+
+| Daraja result | Payment status | Effect |
+|---|---|---|
+| `0` | `success` | The receipt (e.g. `TKR1ABC2DE`) is stored, the fee becomes `paid`, and a pay-at-booking reservation moves to `pending`/`approved` |
+| `1032` | `cancelled` | The patient pressed cancel. The fee becomes `failed`, and they can retry |
+| `1037` | `timeout` | The phone couldn't be reached. They can retry |
+| other | `failed` | e.g. insufficient balance. They can retry |
+
+- The same appointment can't be prompted twice within **60 seconds** (409 `"A payment request was just sent. Please check your phone or try again in a minute."`).
+- A pay-at-booking reservation isn't expired while a prompt sent in the last **2 minutes** is still pending, so the patient has time to enter their PIN.
+- If money arrives after a reservation expired, it is still recorded. The timeline then says *"Payment received after the reservation expired. Please contact the patient to rebook or refund."*
+
+---
+
+## Public page payment flow
+
+When the patient books with fees on and `at_booking` timing:
+
+1. `POST /public/appointments` returns `status: pending_payment`, `fee.payment_status: pending` and `fee.payment_due_at`. The STK push has already been sent. Show "Check your phone, enter your M-Pesa PIN" with a countdown to `payment_due_at`.
+2. Poll **GET `/public/appointments/{reference}/payment-status`** 🔑 every 3–5 seconds:
+
+```json
+{
+  "data": {
+    "appointment": { "reference": "APT-7K3QX9", "status": { "value": "pending", "label": "Awaiting approval" }, "fee": { "amount": 1500, "currency": "KES", "payment_status": "paid", "payment_due_at": null }, "...": "..." },
+    "payment": { "method": "mpesa", "status": "success", "message": "The service request is processed successfully.", "receipt": "TKR1ABC2DE", "phone": "2547•••••678", "requested_at": "2026-11-29T12:00:05+03:00" }
+  }
+}
+```
+
+   - `payment.status = success`: show "Paid, receipt TKR1ABC2DE".
+   - `cancelled`, `timeout` or `failed`: show `payment.message` and a **Try again** button.
+   - `appointment.status = expired`: the slot was released, so offer to book again.
+
+3. **Try again / pay with another number:** **POST `/public/appointments/{reference}/pay`** 🔑 with body `{"phone": "0799888777"}` (optional). **200:** `"Check your phone and enter your M-Pesa PIN to complete the payment."` with the same `{appointment, payment}` shape.
+
+For `on_approval`, the prompt arrives when the hospital approves the booking. Use the same `payment-status` and `pay` endpoints.
+
+---
+
+## Staff: collecting payments
+
+| Method | Path | Permission | Body |
+|---|---|---|---|
+| POST | `/api/v1/appointments/{id}/payments/mpesa` | `payments.collect` | `phone?`. STK push to the patient's phone or another number |
+| POST | `/api/v1/appointments/{id}/payments/cash` | `payments.collect` | `reference?` (receipt book no.) |
+| POST | `/api/v1/appointments/{id}/payments/waive` | `payments.waive` | `reason` **required** (only if `billing.allow_waivers`) |
+| GET | `/api/v1/payments` | `payments.view` | ledger |
+| GET | `/api/v1/payments/{id}` | `payments.view` | |
+| POST | `/api/v1/payments/{id}/query` | `payments.collect` | "Check status" for a pending STK push |
+
+Defaults:
+- **Receptionist:** view, collect
+- **Accountant:** view, collect, waive
+- **Hospital admin:** all
+
+The appointment's `allowed_actions` include `collect_payment` and `waive_fee` while a fee is outstanding. `GET /appointments/{id}` includes the appointment's `payments` history.
+
+All three collection endpoints return `{ "payment": {...}, "appointment": {...} }`. Messages: `"M-Pesa prompt sent to the patient's phone."`, `"Cash payment recorded."`, `"Fee waived."`.
+
+| Status | Message |
+|---|---|
+| 422 | `This appointment has no outstanding fee.` |
+| 422 | `M-Pesa payments are not enabled.` / `M-Pesa is not fully configured. Missing: passkey.` |
+| 422 | Daraja's own error, e.g. `Bad Request - Invalid PhoneNumber` |
+| 422 | `Fee waivers are disabled in the billing settings.` |
+| 409 | `A payment request was just sent. Please check your phone or try again in a minute.` |
+
+### Payment object
+
+```json
+{
+  "id": "01jg...",
+  "method": "mpesa",
+  "status": "success",
+  "amount": 1500,
+  "currency": "KES",
+  "phone": "254712345678",
+  "mpesa_receipt": "TKR1ABC2DE",
+  "reference": null,
+  "result_code": "0",
+  "result_desc": "The service request is processed successfully.",
+  "environment": "sandbox",
+  "initiated_by": { "name": "Front Desk" },
+  "appointment": { "id": "01je...", "reference": "APT-7K3QX9", "start_at": "2026-11-30T09:00:00+03:00" },
+  "patient": { "id": "01jd...", "patient_no": "GNH-000123", "full_name": "Amina Odhiambo" },
+  "paid_at": "2026-11-29T12:00:41+03:00",
+  "created_at": "2026-11-29T12:00:05+03:00"
+}
+```
+
+`method` is `mpesa`, `cash` or `waiver`. `status` is `pending`, `success`, `failed`, `cancelled` or `timeout`.
+
+### GET `/api/v1/payments`
+
+Filters: `status`, `method`, `from`/`to` (dates), `q` (M-Pesa receipt, phone or booking reference), `per_page`.
+
+`meta.totals.collected` is the sum of successful M-Pesa and cash payments in the date range. Waivers aren't counted.
+
+## Go-live checklist
+
+- [ ] Production Daraja app approved, and the production passkey received
+- [ ] `environment: production` with the live key, secret, passkey and shortcode, and **Test connection** passes
+- [ ] `APP_URL=https://nanak-api.techlup.co.ke` is set on the server, so the callback URL is correct
+- [ ] A KES 1 test payment to your own phone is confirmed in the `/payments` ledger
+- [ ] Pricing rules reviewed, then `billing.appointment_fees_enabled: true`

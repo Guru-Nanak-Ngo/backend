@@ -7,6 +7,7 @@ use App\Models\AppointmentFee;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Patient;
+use App\Models\Payment;
 use App\Models\Practitioner;
 use App\Models\PractitionerSchedule;
 use App\Models\ScheduleException;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
             'patient' => Patient::class,
             'appointment' => Appointment::class,
             'appointment_fee' => AppointmentFee::class,
+            'payment' => Payment::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
             'practitioner_schedule' => PractitionerSchedule::class,

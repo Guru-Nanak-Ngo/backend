@@ -19,6 +19,7 @@ use App\Models\Department;
 use App\Models\Patient;
 use App\Models\Practitioner;
 use App\Services\PatientBookingRules;
+use App\Services\Payments\AppointmentPayments;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,7 +46,7 @@ class MyAppointmentController extends Controller
         return ApiResponse::success(AppointmentResource::collection($appointments));
     }
 
-    public function store(StoreMyAppointmentRequest $request, BookAppointment $book): JsonResponse
+    public function store(StoreMyAppointmentRequest $request, BookAppointment $book, AppointmentPayments $payments): JsonResponse
     {
         Gate::authorize('appointments.create_own');
         $patient = $this->ownPatient($request);
@@ -65,7 +66,9 @@ class MyAppointmentController extends Controller
             actor: $request->user(),
         );
 
-        return ApiResponse::created(new AppointmentResource($appointment->load(AppointmentController::RELATIONS)), 'Appointment requested.');
+        $payments->requestIfDue($appointment, 'booking', $request->user(), ActorType::Patient);
+
+        return ApiResponse::created(new AppointmentResource($appointment->refresh()->load(AppointmentController::RELATIONS)), 'Appointment requested.');
     }
 
     public function cancel(Request $request, Appointment $appointment, CancelAppointment $cancel, PatientBookingRules $rules): JsonResponse

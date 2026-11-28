@@ -95,7 +95,7 @@ class AppointmentController extends Controller
         Gate::authorize('view', $appointment);
         $this->expireUnpaid->handle($appointment);
 
-        return ApiResponse::success(new AppointmentResource($appointment->load([...self::RELATIONS, 'statusChanges.actor'])));
+        return ApiResponse::success(new AppointmentResource($appointment->load([...self::RELATIONS, 'statusChanges.actor', 'payments.initiator'])));
     }
 
     public function update(UpdateAppointmentRequest $request, Appointment $appointment): JsonResponse

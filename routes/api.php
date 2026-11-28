@@ -4,13 +4,16 @@ use App\Http\Controllers\Api\V1\AppointmentActionController;
 use App\Http\Controllers\Api\V1\AppointmentBoardController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AppointmentFeeController;
+use App\Http\Controllers\Api\V1\AppointmentPaymentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\MpesaCallbackController;
 use App\Http\Controllers\Api\V1\MyAppointmentController;
 use App\Http\Controllers\Api\V1\MyPatientController;
 use App\Http\Controllers\Api\V1\PatientController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PractitionerController;
 use App\Http\Controllers\Api\V1\PractitionerScheduleController;
@@ -56,8 +59,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('appointments/{reference}', 'show')->name('appointments.show');
             Route::post('appointments/{reference}/cancel', 'cancel')->middleware('throttle:public-write')->name('appointments.cancel');
             Route::post('appointments/{reference}/reschedule', 'reschedule')->middleware('throttle:public-write')->name('appointments.reschedule');
+            Route::post('appointments/{reference}/pay', 'pay')->middleware('throttle:public-write')->name('appointments.pay');
+            Route::get('appointments/{reference}/payment-status', 'paymentStatus')->name('appointments.payment-status');
         });
     });
+
+    /*
+    | Safaricom Daraja STK callback (secret token in the URL, see settings/mpesa).
+    */
+    Route::post('payments/mpesa/callback/{token}', MpesaCallbackController::class)->name('payments.mpesa.callback');
 
     Route::post('auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
@@ -107,6 +117,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('complete', 'complete')->name('complete');
             Route::post('no-show', 'noShow')->name('no-show');
         });
+        Route::prefix('appointments/{appointment}/payments')->name('appointments.payments.')->controller(AppointmentPaymentController::class)->group(function (): void {
+            Route::post('mpesa', 'mpesa')->name('mpesa');
+            Route::post('cash', 'cash')->name('cash');
+            Route::post('waive', 'waive')->name('waive');
+        });
+        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+        Route::post('payments/{payment}/query', [PaymentController::class, 'query'])->name('payments.query');
 
         Route::get('me/appointments', [MyAppointmentController::class, 'index'])->name('me.appointments.index');
         Route::post('me/appointments', [MyAppointmentController::class, 'store'])->name('me.appointments.store');

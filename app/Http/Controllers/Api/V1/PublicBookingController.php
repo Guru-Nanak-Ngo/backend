@@ -20,16 +20,19 @@ use App\Models\Appointment;
 use App\Models\Department;
 use App\Models\Patient;
 use App\Models\Practitioner;
+use App\Rules\KenyanPhone;
 use App\Services\Availability\AvailabilityService;
 use App\Services\Availability\SlotPresenter;
 use App\Services\BookingManageToken;
 use App\Services\FeeResolver;
 use App\Services\PatientBookingRules;
+use App\Services\Payments\AppointmentPayments;
 use App\Services\Settings;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,6 +40,11 @@ use Illuminate\Support\Facades\DB;
  */
 class PublicBookingController extends Controller
 {
+    /**
+     * Poll this long after an STK push before asking Daraja directly.
+     */
+    public const QUERY_AFTER_SECONDS = 30;
+
     public function __construct(private Settings $settings, private BookingManageToken $tokens) {}
 
     /**
@@ -135,7 +143,7 @@ class PublicBookingController extends Controller
         return ApiResponse::success(AppointmentFeeController::quoteFrom($request, $fees));
     }
 
-    public function store(PublicBookingRequest $request, BookAppointment $book): JsonResponse
+    public function store(PublicBookingRequest $request, BookAppointment $book, AppointmentPayments $payments): JsonResponse
     {
         $department = Department::query()->where('slug', $request->input('department'))->firstOrFail();
         $practitioner = $request->filled('practitioner')
@@ -156,8 +164,10 @@ class PublicBookingController extends Controller
             );
         });
 
+        $payments->requestIfDue($appointment, 'booking', null, ActorType::Patient);
+
         return ApiResponse::created(
-            $this->withToken($appointment),
+            $this->withToken($appointment->refresh()),
             $appointment->status->value === 'approved'
                 ? 'Your appointment is confirmed.'
                 : 'Your appointment request has been received.',
@@ -226,6 +236,59 @@ class PublicBookingController extends Controller
         );
 
         return ApiResponse::success($this->present($appointment->refresh()), 'Your appointment has been rescheduled.');
+    }
+
+    /**
+     * (Re)send the M-Pesa STK prompt, optionally to a different Safaricom number.
+     */
+    public function pay(Request $request, string $reference, AppointmentPayments $payments): JsonResponse
+    {
+        $appointment = $this->authorizedAppointment($request, $reference);
+        $data = $request->validate(['phone' => ['nullable', 'string', new KenyanPhone]]);
+
+        $payments->requestMpesa($appointment, $data['phone'] ?? null, null, ActorType::Patient);
+
+        return ApiResponse::success(
+            $this->paymentState($appointment->refresh()),
+            'Check your phone and enter your M-Pesa PIN to complete the payment.',
+        );
+    }
+
+    /**
+     * Poll after an STK push. Falls back to asking Daraja if the callback is late.
+     */
+    public function paymentStatus(Request $request, string $reference, AppointmentPayments $payments, ExpireUnpaidAppointments $expireUnpaid): JsonResponse
+    {
+        $appointment = $this->authorizedAppointment($request, $reference);
+        $latest = $appointment->payments()->reorder()->latest('id')->first();
+
+        if ($latest && ! $latest->status->isFinal() && $latest->created_at->lt(now()->subSeconds(self::QUERY_AFTER_SECONDS))) {
+            Cache::lock('mpesa-query:'.$latest->id, 15)->get(fn () => $payments->query($latest));
+        }
+
+        $expireUnpaid->handle($appointment->refresh());
+
+        return ApiResponse::success($this->paymentState($appointment->refresh()));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paymentState(Appointment $appointment): array
+    {
+        $latest = $appointment->payments()->reorder()->latest('id')->first();
+
+        return [
+            'appointment' => $this->present($appointment),
+            'payment' => $latest ? [
+                'method' => $latest->method->value,
+                'status' => $latest->status->value,
+                'message' => $latest->result_desc,
+                'receipt' => $latest->mpesa_receipt,
+                'phone' => PhoneNumber::mask($latest->phone),
+                'requested_at' => $latest->created_at->toIso8601String(),
+            ] : null,
+        ];
     }
 
     /**

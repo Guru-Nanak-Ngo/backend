@@ -179,6 +179,10 @@ Body: `start_at` (from availability for the same department) and an optional `pr
 
 Show the cancel and reschedule buttons only when `can_cancel` / `can_reschedule` are true. If the patient is inside the cutoff or has hit the reschedule limit, they get a **422** whose message you can show as-is, e.g. `"Appointments cannot be cancelled online less than 2 hours before the start time. Please call the hospital."`.
 
+## Paying (when fees are on)
+
+See [payments-mpesa.md › Public page payment flow](payments-mpesa.md#public-page-payment-flow) for the STK push, polling `payment-status`, and retrying with `pay`.
+
 ## Status messages for the patient
 
 | `status.value` | Suggested text |
