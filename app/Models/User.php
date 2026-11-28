@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\Auditable;
 use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,7 +20,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, HasRoles, HasUlids, Notifiable, SoftDeletes;
+    use Auditable, HasApiTokens, HasFactory, HasRoles, HasUlids, Notifiable, SoftDeletes;
 
     /**
      * The guard spatie/laravel-permission uses for roles & permissions.
@@ -34,6 +35,13 @@ class User extends Authenticatable
     protected $attributes = [
         'status' => 'active',
     ];
+
+    /**
+     * Never written to the audit log (noise).
+     *
+     * @var list<string>
+     */
+    protected array $auditExclude = ['last_login_at', 'last_login_ip'];
 
     /**
      * Columns that receive a generated ULID. The numeric `id` stays the primary key.

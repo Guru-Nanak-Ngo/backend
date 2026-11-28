@@ -31,6 +31,8 @@ Environment keys specific to this app:
 |---|---|---|
 | `FRONTEND_URL` | React dev origin allowed by CORS | `http://localhost:5173` |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated list overriding `FRONTEND_URL` | — |
+| `SANCTUM_EXPIRATION` | Token lifetime in minutes | `10080` (7 days) |
+| `AUDIT_RETENTION_DAYS` | Enables `audit:prune` (min 365) | empty = never prune |
 
 ## Seed data
 
@@ -94,7 +96,7 @@ All endpoints live under `/api/v1`. Breaking changes will ship as `/api/v2`; `v1
 
 | Header | Value | Notes |
 |---|---|---|
-| `Accept` | `application/json` | Always send it. Guarantees JSON errors. |
+| `Accept` | `application/json` | Recommended. The API forces JSON responses on every `/api/*` route even without it. |
 | `Content-Type` | `application/json` | For requests with a body. |
 | `Authorization` | `Bearer <token>` | Every endpoint except login/status. See [auth.md](auth.md). |
 | `X-Request-Id` | optional, 8–64 chars `[A-Za-z0-9-_]` | Correlation id. If omitted the server generates a ULID. Always echoed back in the response and stored on audit log rows, so quote it when reporting a bug. |
@@ -177,4 +179,4 @@ curl -H "Accept: application/json" http://localhost:8000/api/v1/status
 
 ## IDs
 
-Records are exposed by **ULID** (`"id": "01JD..."`), never by database auto-increment id. Use the ULID in URLs, e.g. `/api/v1/users/01JD...`.
+Records are exposed by **ULID** (`"id": "01jd..."`, 26 lowercase characters), never by database auto-increment id. Use the ULID in URLs, e.g. `/api/v1/users/01jd...`. Roles are addressed by name (`/api/v1/roles/doctor`).

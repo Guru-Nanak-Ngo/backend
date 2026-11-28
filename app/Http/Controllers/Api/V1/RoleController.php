@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\AuditEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SyncRolePermissionsRequest;
 use App\Http\Resources\RoleResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\RbacMatrix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -58,12 +60,20 @@ class RoleController extends Controller
      * Replace a role's permissions. Note: `php artisan rbac:sync` resets system
      * roles to config/rbac.php, so permanent changes belong in that file.
      */
-    public function updatePermissions(SyncRolePermissionsRequest $request, Role $role): JsonResponse
+    public function updatePermissions(SyncRolePermissionsRequest $request, Role $role, AuditLogger $audit): JsonResponse
     {
         $permissions = $request->input('permissions');
         Gate::authorize('update', [$role, $permissions]);
 
+        $previous = $role->permissions->pluck('name')->sort()->values()->all();
         $role->syncPermissions($permissions);
+        $audit->log(
+            AuditEvent::PermissionsChanged,
+            $role,
+            ['permissions' => $previous],
+            ['permissions' => collect($permissions)->sort()->values()->all()],
+            ['security', 'rbac'],
+        );
         $this->attachUserCounts(collect([$role->load('permissions')]));
 
         return ApiResponse::success(new RoleResource($role), 'Role permissions updated.');

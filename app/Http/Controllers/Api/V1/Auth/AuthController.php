@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Api\V1\Auth;
 
+use App\Enums\AuditEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Auth\ChangePasswordRequest;
 use App\Http\Requests\Api\V1\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
+use App\Services\AuditLogger;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +29,10 @@ class AuthController extends Controller
         $credentials = $request->only('email', 'password');
 
         if (! Auth::guard('web')->validate($credentials)) {
+            event(new Failed('sanctum', User::query()->where('email', $credentials['email'])->first(), [
+                'email' => $credentials['email'],
+            ]));
+
             throw ValidationException::withMessages([
                 'email' => [__('auth.failed')],
             ]);
@@ -97,10 +104,11 @@ class AuthController extends Controller
     /**
      * Change the password and revoke all other device tokens.
      */
-    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    public function changePassword(ChangePasswordRequest $request, AuditLogger $audit): JsonResponse
     {
         $user = $request->user();
-        $user->update(['password' => $request->string('password')->toString()]);
+        User::withoutAuditing(fn () => $user->update(['password' => $request->string('password')->toString()]));
+        $audit->log(AuditEvent::PasswordChanged, $user, tags: ['auth', 'security']);
 
         $currentTokenId = $this->currentToken($request)?->getKey();
         $user->tokens()->when($currentTokenId, fn ($query) => $query->whereKeyNot($currentTokenId))->delete();

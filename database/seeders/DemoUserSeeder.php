@@ -20,6 +20,11 @@ class DemoUserSeeder extends Seeder
             return;
         }
 
+        User::withoutAuditing(fn () => $this->createDemoUsers($matrix));
+    }
+
+    private function createDemoUsers(RbacMatrix $matrix): void
+    {
         $number = 0;
 
         foreach ($matrix->roles() as $role => $definition) {

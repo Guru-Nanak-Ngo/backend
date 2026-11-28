@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\AuditEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexUserRequest;
 use App\Http\Requests\Api\V1\StoreUserRequest;
@@ -9,6 +10,7 @@ use App\Http\Requests\Api\V1\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,15 +41,16 @@ class UserController extends Controller
         return ApiResponse::success(UserResource::collection($users));
     }
 
-    public function store(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request, AuditLogger $audit): JsonResponse
     {
         $roles = $request->input('roles');
         Gate::authorize('create', User::class);
         Gate::authorize('assignRoles', [User::class, null, $roles]);
 
-        $user = DB::transaction(function () use ($request, $roles): User {
+        $user = DB::transaction(function () use ($request, $roles, $audit): User {
             $user = User::query()->create($request->safe()->except(['roles']));
             $user->syncRoles($roles);
+            $audit->log(AuditEvent::RolesChanged, $user, ['roles' => []], ['roles' => collect($roles)->sort()->values()->all()], ['security', 'rbac']);
 
             return $user;
         });

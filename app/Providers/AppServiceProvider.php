@@ -2,15 +2,19 @@
 
 namespace App\Providers;
 
+use App\Models\AuditLog;
+use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Services\RbacMatrix;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +34,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::before(fn ($user) => $user->hasRole(app(RbacMatrix::class)->superAdminRole()) ? true : null);
         Gate::policy(Role::class, RolePolicy::class);
+
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'audit_log' => AuditLog::class,
+            'role' => Role::class,
+            'permission' => Permission::class,
+        ]);
 
         Password::defaults(fn () => $this->app->isProduction()
             ? Password::min(10)->letters()->mixedCase()->numbers()->symbols()->uncompromised()

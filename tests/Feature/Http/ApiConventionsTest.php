@@ -80,4 +80,18 @@ class ApiConventionsTest extends TestCase
             'Access-Control-Request-Method' => 'GET',
         ])->assertHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
     }
+
+    public function test_protected_route_returns_401_json_even_without_accept_header(): void
+    {
+        $this->get('/api/v1/auth/me')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Unauthenticated.');
+    }
+
+    public function test_validation_failure_returns_422_json_even_without_accept_header(): void
+    {
+        $this->post('/api/v1/auth/login', [])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'The email field is required.');
+    }
 }

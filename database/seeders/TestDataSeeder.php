@@ -39,6 +39,11 @@ class TestDataSeeder extends Seeder
             return;
         }
 
+        User::withoutAuditing(fn () => $this->createUsers());
+    }
+
+    private function createUsers(): void
+    {
         foreach (self::STAFF_PER_ROLE as $role => $count) {
             User::factory()->count($count)->staff()->withRole($role)->create();
 
