@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -93,5 +94,17 @@ class ApiConventionsTest extends TestCase
         $this->post('/api/v1/auth/login', [])
             ->assertUnprocessable()
             ->assertJsonPath('errors.email.0', 'The email field is required.');
+    }
+
+    public function test_client_ip_and_https_are_read_from_reverse_proxy_headers(): void
+    {
+        Route::get('/api/v1/_whoami', fn (Request $request) => [
+            'ip' => $request->ip(),
+            'secure' => $request->secure(),
+        ]);
+
+        $this->getJson('/api/v1/_whoami', ['X-Forwarded-For' => '41.90.1.10', 'X-Forwarded-Proto' => 'https'])
+            ->assertOk()
+            ->assertExactJson(['ip' => '41.90.1.10', 'secure' => true]);
     }
 }
