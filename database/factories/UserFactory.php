@@ -55,4 +55,22 @@ class UserFactory extends Factory
             'status' => UserStatus::Suspended,
         ]);
     }
+
+    /**
+     * A staff member with an employee number.
+     */
+    public function staff(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'employee_no' => 'EMP-'.fake()->unique()->numberBetween(1000, 99999),
+        ]);
+    }
+
+    /**
+     * Assign the given role after the user is created (roles must already exist).
+     */
+    public function withRole(string $role): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->assignRole($role));
+    }
 }

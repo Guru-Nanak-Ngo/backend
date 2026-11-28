@@ -5,6 +5,7 @@ namespace Tests\Feature\Database;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoUserSeeder;
+use Illuminate\Database\Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,7 +17,7 @@ class DemoUserSeederTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(9, User::count());
+        $this->assertSame(9, User::query()->where('email', 'like', '%@gurunanak.test')->count());
         $this->assertTrue(User::query()->where('email', 'hospital.admin@gurunanak.test')->firstOrFail()->hasRole('hospital_admin'));
         $this->assertTrue(User::query()->where('email', 'lab.technician@gurunanak.test')->firstOrFail()->hasRole('lab_technician'));
     }
@@ -26,7 +27,7 @@ class DemoUserSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(9, User::count());
+        $this->assertSame(9, User::query()->where('email', 'like', '%@gurunanak.test')->count());
     }
 
     public function test_demo_users_are_not_created_in_production(): void
@@ -34,8 +35,19 @@ class DemoUserSeederTest extends TestCase
         $this->seedRbac();
         $this->app['env'] = 'production';
 
-        $this->seed(DemoUserSeeder::class);
+        $this->runSeederDirectly(DemoUserSeeder::class);
 
         $this->assertSame(0, User::count());
+    }
+
+    /**
+     * Run a seeder without the db:seed command, which refuses to run in
+     * production without --force and would make the assertion pass vacuously.
+     *
+     * @param  class-string<Seeder>  $seeder
+     */
+    private function runSeederDirectly(string $seeder): void
+    {
+        $this->app->make($seeder)->setContainer($this->app)->__invoke();
     }
 }

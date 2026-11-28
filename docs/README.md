@@ -32,6 +32,32 @@ Environment keys specific to this app:
 | `FRONTEND_URL` | React dev origin allowed by CORS | `http://localhost:5173` |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated list overriding `FRONTEND_URL` | — |
 
+## Seed data
+
+`php artisan migrate:fresh --seed` runs `DatabaseSeeder`:
+
+| Seeder | Environments | Creates |
+|---|---|---|
+| `RolePermissionSeeder` | all | Roles & permissions from `config/rbac.php` (same as `rbac:sync`) |
+| `DemoUserSeeder` | non-production | One login per role, password `password` |
+| `TestDataSeeder` | non-production | 60 active staff across roles, 1 suspended per staff role, 100 patients, 3 soft-deleted nurses |
+
+Demo logins (all with password `password`):
+
+| Email | Role |
+|---|---|
+| `super.admin@gurunanak.test` | super_admin |
+| `hospital.admin@gurunanak.test` | hospital_admin |
+| `doctor@gurunanak.test` | doctor |
+| `nurse@gurunanak.test` | nurse |
+| `receptionist@gurunanak.test` | receptionist |
+| `pharmacist@gurunanak.test` | pharmacist |
+| `lab.technician@gurunanak.test` | lab_technician |
+| `accountant@gurunanak.test` | accountant |
+| `patient@gurunanak.test` | patient |
+
+Run a single seeder with `php artisan db:seed --class=TestDataSeeder`. To change the volumes, edit the constants at the top of `database/seeders/TestDataSeeder.php`. In tests, prefer the factory states: `User::factory()->staff()->withRole('doctor')->create()`, `->suspended()`.
+
 ## Deployment (Procfile & release script)
 
 `Procfile` defines the process types. It works on Heroku-style platforms such as Heroku, Dokku and Render, using the PHP buildpack:
