@@ -71,6 +71,8 @@ Run a single seeder with `php artisan db:seed --class=TestDataSeeder`. To change
 
 ## Deployment (Procfile & release script)
 
+`.buildpacks` pins the **PHP buildpack**. Without it, Dokku detects Node from `package.json` and the release fails with `php: command not found`.
+
 `Procfile` defines the process types. It works on Heroku-style platforms such as Heroku, Dokku and Render, using the PHP buildpack:
 
 | Process | Command | Purpose |
