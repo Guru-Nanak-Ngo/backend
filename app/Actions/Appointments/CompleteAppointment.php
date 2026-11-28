@@ -8,9 +8,11 @@ use App\Enums\AppointmentEvent;
 use App\Enums\AppointmentStatus;
 use App\Enums\HospitalVisitType;
 use App\Models\Appointment;
+use App\Models\Consultation;
 use App\Models\User;
 use App\Models\Visit;
 use App\Services\AppointmentStateMachine;
+use App\Services\Consultations\ConsultationNotes;
 use App\Services\Settings;
 
 class CompleteAppointment
@@ -22,6 +24,12 @@ class CompleteAppointment
         $this->stateMachine->transition($appointment, AppointmentStatus::Completed, AppointmentEvent::Completed, $actor, ActorType::Staff, $note, [
             'completed_at' => now(),
         ]);
+
+        $consultation = Consultation::query()->where('appointment_id', $appointment->id)->first();
+
+        if ($consultation?->status->isLive()) {
+            app(ConsultationNotes::class)->stop($consultation, $actor);
+        }
 
         if ($this->settings->get('visits.auto_checkout_on_completion')) {
             $visit = Visit::query()->active()

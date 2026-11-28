@@ -126,7 +126,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('transcript', 'transcript')->name('transcript');
             Route::post('pause', 'pause')->name('pause');
             Route::post('resume', 'resume')->name('resume');
+            Route::post('stop', 'stop')->name('stop');
+            Route::post('draft', 'draft')->name('draft');
+            Route::patch('notes', 'updateNotes')->name('notes');
+            Route::post('sign', 'sign')->name('sign');
         });
+        Route::get('patients/{patient}/consultations', [ConsultationController::class, 'forPatient'])->name('patients.consultations');
         Route::get('appointments/doctor-queue', [TriageController::class, 'doctorQueue'])->name('appointments.doctor-queue');
         Route::get('triage/queue', [TriageController::class, 'queue'])->name('triage.queue');
         Route::get('visits/{visit}/vitals', [TriageController::class, 'index'])->name('visits.vitals.index');
