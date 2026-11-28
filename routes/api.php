@@ -173,6 +173,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/', 'index')->name('index');
             Route::post('mpesa/test', 'testMpesa')->name('mpesa.test');
             Route::post('mpesa/rotate-callback-token', 'rotateMpesaCallbackToken')->name('mpesa.rotate');
+            Route::post('ai/test-claude', 'testClaude')->name('ai.test-claude');
+            Route::post('ai/test-speech', 'testSpeech')->name('ai.test-speech');
             Route::get('{group}', 'show')->name('show');
             Route::put('{group}', 'update')->name('update');
         });

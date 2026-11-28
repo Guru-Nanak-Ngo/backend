@@ -81,6 +81,30 @@ return [
         ],
     ],
 
+    'ai' => [
+        'label' => 'AI consultation notes',
+        'view' => 'settings.update',
+        'update' => 'settings.update',
+        'keys' => [
+            'notes_enabled' => ['type' => 'bool', 'default' => false, 'label' => 'Enable AI consultation notes (mic streaming + Claude drafts)'],
+            'anthropic_api_key' => ['type' => 'string', 'default' => null, 'secret' => true, 'label' => 'Anthropic (Claude) API key', 'max' => 255],
+            'claude_model' => [
+                'type' => 'enum', 'default' => 'claude-opus-5-5', 'label' => 'Claude model',
+                'options' => [
+                    'claude-opus-5-5' => 'Claude Opus 5.5 (best quality)',
+                    'claude-sonnet-5-5' => 'Claude Sonnet 5.5 (faster, cheaper)',
+                    'claude-haiku-5-5' => 'Claude Haiku 5.5 (fastest, cheapest)',
+                ],
+            ],
+            'azure_speech_key' => ['type' => 'string', 'default' => null, 'secret' => true, 'label' => 'Azure Speech key', 'max' => 255],
+            'azure_speech_region' => ['type' => 'string', 'default' => 'southafricanorth', 'label' => 'Azure Speech region', 'max' => 40],
+            'default_language' => [
+                'type' => 'enum', 'default' => 'en-KE', 'label' => 'Default consultation language',
+                'options' => ['en-KE' => 'English (Kenya)', 'sw-KE' => 'Swahili (Kenya)'],
+            ],
+        ],
+    ],
+
     'billing' => [
         'label' => 'Appointment charges',
         'view' => 'billing.view',

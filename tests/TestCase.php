@@ -3,8 +3,14 @@
 namespace Tests;
 
 use App\Models\User;
+use App\Services\Ai\ClaudeClient;
 use App\Services\RbacMatrix;
 use App\Services\Settings;
+use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
 use Laravel\Sanctum\Sanctum;
@@ -103,5 +109,44 @@ abstract class TestCase extends BaseTestCase
         }
 
         return ['Body' => ['stkCallback' => $callback]];
+    }
+
+    /**
+     * Configure AI settings and route Claude calls to canned responses.
+     * Returns a reference to the captured requests ([['request' => PSR-7 request], ...]).
+     *
+     * @param  list<array<string, mixed>|Response>  $responses  Messages API bodies (arrays) or raw responses
+     * @return \ArrayObject<int, array<string, mixed>>
+     */
+    protected function fakeClaude(array $responses): \ArrayObject
+    {
+        app(Settings::class)->set('ai', ['notes_enabled' => true, 'anthropic_api_key' => 'sk-ant-test', 'azure_speech_key' => 'azure-test']);
+
+        $history = new \ArrayObject;
+        $stack = HandlerStack::create(new MockHandler(array_map(
+            fn ($body) => $body instanceof Response ? $body : new Response(200, ['Content-Type' => 'application/json'], json_encode($body)),
+            $responses,
+        )));
+        $stack->push(Middleware::history($history));
+
+        $this->app->instance(ClaudeClient::class, new ClaudeClient(app(Settings::class), new GuzzleClient(['handler' => $stack])));
+
+        return $history;
+    }
+
+    /**
+     * A Messages API response whose text block is the given JSON.
+     *
+     * @param  array<string, mixed>  $json
+     * @return array<string, mixed>
+     */
+    protected function claudeMessage(array $json, string $stopReason = 'end_turn'): array
+    {
+        return [
+            'id' => 'msg_test', 'type' => 'message', 'role' => 'assistant', 'model' => 'claude-opus-5-5',
+            'content' => [['type' => 'text', 'text' => json_encode($json)]],
+            'stop_reason' => $stopReason, 'stop_sequence' => null, 'stop_details' => null,
+            'usage' => ['input_tokens' => 1200, 'output_tokens' => 800],
+        ];
     }
 }

@@ -6,10 +6,12 @@ use App\Enums\AuditEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpdateSettingsRequest;
 use App\Http\Responses\ApiResponse;
+use App\Services\Ai\ClaudeClient;
 use App\Services\AuditLogger;
 use App\Services\Mpesa\DarajaClient;
 use App\Services\Mpesa\MpesaException;
 use App\Services\Settings;
+use App\Services\Speech\AzureSpeechTranscriber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -84,6 +86,22 @@ class SettingsController extends Controller
             'environment' => $this->settings->get('mpesa.environment'),
             'connected' => true,
         ], 'Connected to Safaricom Daraja successfully.');
+    }
+
+    public function testClaude(ClaudeClient $claude): JsonResponse
+    {
+        Gate::authorize('settings.update');
+
+        $model = $claude->ping();
+
+        return ApiResponse::success(['connected' => true, 'model' => $model], 'Connected to Claude successfully.');
+    }
+
+    public function testSpeech(AzureSpeechTranscriber $speech): JsonResponse
+    {
+        Gate::authorize('settings.update');
+
+        return ApiResponse::success(['connected' => true, 'region' => $speech->ping()], 'Connected to Azure Speech successfully.');
     }
 
     /**
