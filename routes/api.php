@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AppointmentActionController;
 use App\Http\Controllers\Api\V1\AppointmentBoardController;
 use App\Http\Controllers\Api\V1\AppointmentController;
+use App\Http\Controllers\Api\V1\AppointmentFeeController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
@@ -49,6 +50,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('departments', 'departments')->name('departments');
             Route::get('departments/{slug}/practitioners', 'practitioners')->name('practitioners');
             Route::get('availability', 'availability')->name('availability');
+            Route::get('fees/quote', 'feeQuote')->name('fees.quote');
             Route::post('appointments', 'store')->middleware('throttle:public-write')->name('appointments.store');
             Route::post('appointments/lookup', 'lookup')->middleware('throttle:public-write')->name('appointments.lookup');
             Route::get('appointments/{reference}', 'show')->name('appointments.show');
@@ -110,6 +112,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('me/appointments', [MyAppointmentController::class, 'store'])->name('me.appointments.store');
         Route::post('me/appointments/{appointment}/cancel', [MyAppointmentController::class, 'cancel'])->name('me.appointments.cancel');
         Route::post('me/appointments/{appointment}/reschedule', [MyAppointmentController::class, 'reschedule'])->name('me.appointments.reschedule');
+
+        Route::get('appointment-fees/quote', [AppointmentFeeController::class, 'quote'])->name('appointment-fees.quote');
+        Route::apiResource('appointment-fees', AppointmentFeeController::class)->except('show');
 
         Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');

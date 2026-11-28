@@ -23,6 +23,7 @@ use App\Models\Practitioner;
 use App\Services\Availability\AvailabilityService;
 use App\Services\Availability\SlotPresenter;
 use App\Services\BookingManageToken;
+use App\Services\FeeResolver;
 use App\Services\PatientBookingRules;
 use App\Services\Settings;
 use App\Support\PhoneNumber;
@@ -124,6 +125,14 @@ class PublicBookingController extends Controller
         }
 
         return ApiResponse::success($presenter->present($slots, withPractitioners: false));
+    }
+
+    /**
+     * Price for the patient's choice (amount 0 / required false while fees are off).
+     */
+    public function feeQuote(Request $request, FeeResolver $fees): JsonResponse
+    {
+        return ApiResponse::success(AppointmentFeeController::quoteFrom($request, $fees));
     }
 
     public function store(PublicBookingRequest $request, BookAppointment $book): JsonResponse

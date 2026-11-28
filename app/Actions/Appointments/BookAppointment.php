@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\AppointmentStateMachine;
 use App\Services\Availability\AvailabilityService;
 use App\Services\Availability\Slot;
+use App\Services\FeeResolver;
 use App\Services\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -32,6 +33,7 @@ class BookAppointment
         private AvailabilityService $availability,
         private AppointmentStateMachine $stateMachine,
         private Settings $settings,
+        private FeeResolver $fees,
     ) {}
 
     public function handle(
@@ -68,7 +70,9 @@ class BookAppointment
 
             $this->assertPatientIsFree($patient, $slot);
 
-            $status = $this->initialStatus($channel);
+            $quote = $this->fees->quote($chosen->department, $practitioner ? $chosen : null, $visitType);
+            $holdForPayment = $quote['required'] && $forPatients && $this->settings->get('billing.payment_timing') === 'at_booking';
+            $status = $holdForPayment ? AppointmentStatus::PendingPayment : $this->initialStatus($channel);
 
             $appointment = Appointment::withoutAuditing(fn () => Appointment::query()->create([
                 'reference' => Appointment::generateReference(),
@@ -84,9 +88,10 @@ class BookAppointment
                 'status' => $status,
                 'booked_by' => $actor?->id,
                 'approved_at' => $status === AppointmentStatus::Approved ? now() : null,
-                'fee_amount' => 0,
-                'currency' => $this->settings->get('billing.currency'),
-                'payment_status' => PaymentStatus::NotRequired,
+                'fee_amount' => $quote['amount'],
+                'currency' => $quote['currency'],
+                'payment_status' => $quote['required'] ? PaymentStatus::Unpaid : PaymentStatus::NotRequired,
+                'payment_due_at' => $holdForPayment ? now()->addMinutes((int) $this->settings->get('billing.payment_window_minutes')) : null,
             ]));
 
             return $this->stateMachine->record(
@@ -95,11 +100,18 @@ class BookAppointment
                 null,
                 $actor,
                 $forPatients ? ActorType::Patient : ActorType::Staff,
-                meta: ['channel' => $channel->value, 'start_at' => $slot->start->toIso8601String()],
+                meta: array_filter([
+                    'channel' => $channel->value,
+                    'start_at' => $slot->start->toIso8601String(),
+                    'fee' => $quote['required'] ? $quote['amount'] : null,
+                ]),
             );
         });
     }
 
+    /**
+     * Status once nothing blocks the booking (also used after a pay-at-booking payment).
+     */
     public function initialStatus(AppointmentChannel $channel): AppointmentStatus
     {
         $requiresApproval = $channel->isSelfService()
