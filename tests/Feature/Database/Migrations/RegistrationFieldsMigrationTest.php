@@ -13,7 +13,7 @@ class RegistrationFieldsMigrationTest extends TestCase
 
     public function test_backfills_identification_and_registration_status_for_existing_rows(): void
     {
-        $this->artisan('migrate:rollback', ['--step' => 2, '--path' => [
+        $this->artisan('migrate:rollback', ['--path' => [
             'database/migrations/2026_11_29_011917_add_registration_fields_to_patients_table.php',
             'database/migrations/2026_11_29_011919_create_patient_coverages_table.php',
         ]])->assertSuccessful();
