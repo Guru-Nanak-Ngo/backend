@@ -6,8 +6,11 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentFee;
 use App\Models\Department;
+use App\Models\PatientTag;
 use App\Models\Practitioner;
+use App\Models\TagAssignment;
 use App\Models\User;
+use App\Models\Visit;
 use App\Services\Settings;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,5 +46,17 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->assertSame(0, Appointment::query()->doesntHave('statusChanges')->count());
         $completed = Appointment::query()->where('status', AppointmentStatus::Completed)->first();
         $this->assertSame(['booked', 'checked_in', 'started', 'completed'], array_values(array_diff($completed->statusChanges->pluck('event')->map->value->all(), ['approved'])));
+    }
+
+    public function test_seeds_tags_with_patients_currently_wearing_them(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(200, PatientTag::count());
+        $this->assertSame(30, PatientTag::query()->whereNotNull('rfid_uid')->count());
+        $this->assertSame(12, Visit::query()->active()->count());
+        $this->assertSame(12, PatientTag::query()->where('status', 'assigned')->count());
+        $this->assertSame(2, PatientTag::query()->where('status', 'lost')->count());
+        $this->assertSame(0, TagAssignment::query()->active()->whereHas('visit', fn ($query) => $query->where('status', 'checked_out'))->count());
     }
 }

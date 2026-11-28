@@ -15,6 +15,8 @@ Backend API for the Guru Nanak Hospital Management System. It serves the **React
 | Appointments (staff + patient app) | [appointments.md](appointments.md) |
 | Public booking page API | [public-booking.md](public-booking.md) |
 | Fees, payments & M-Pesa STK push | [payments-mpesa.md](payments-mpesa.md) |
+| Visits (check-in → checkout) | [visits.md](visits.md) |
+| Patient identification tags (QR / RFID) | [patient-tags.md](patient-tags.md) |
 
 ---
 
@@ -52,6 +54,7 @@ Environment keys specific to this app:
 | `TestDataSeeder` | non-production | 60 active staff across roles, 1 suspended per staff role, 100 patient-app users with linked records, 80 walk-in + 20 online patients, 3 soft-deleted nurses |
 | `ClinicSeeder` | non-production | 8 departments, a practitioner profile + Mon–Fri 08:00–13:00 & 14:00–17:00 / Sat 09:00–13:00 schedule for every doctor, Jamhuri Day closure, sample prices (fees stay **off**) |
 | `AppointmentSeeder` | non-production | 150 appointments over ±14 days in every status, with timelines |
+| `VisitAndTagSeeder` | non-production | 200 wristband tags (30 with RFID), 12 patients currently in hospital wearing tags (outpatient, ward, casualty), past visits with released tags, 2 lost tags |
 
 Demo logins (all with password `password`):
 

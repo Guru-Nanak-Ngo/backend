@@ -48,6 +48,14 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `schedules.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
 | `schedules.manage` | ✅ | ✅ | · | · | · | · | · | · | · |
 | `schedules.manage_own` | ✅ | · | ✅ | · | · | · | · | · | · |
+| `visits.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
+| `visits.open` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
+| `visits.update` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
+| `visits.checkout` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
+| `tags.view` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
+| `tags.manage` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
+| `tags.assign` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
+| `tags.scan` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | · |
 | `appointments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · |
 | `appointments.create` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
 | `appointments.update` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
