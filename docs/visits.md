@@ -107,3 +107,5 @@ Body: `reason?` (≤500), e.g. "Discharged home". Closes the visit and **release
 - **422** `"This visit is already checked out."`
 
 Opening and checkout are written to the audit log (`visit_opened`, `visit_checked_out`).
+
+Each visit also carries a `triage` block (status, priority, score, flags, chief complaint) and `latest_vitals`. See [triage.md](triage.md).

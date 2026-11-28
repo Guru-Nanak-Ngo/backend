@@ -58,6 +58,10 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `tags.manage` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
 | `tags.assign` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
 | `tags.scan` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | · |
+| `vitals.view` | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · |
+| `vitals.record` | ✅ | · | ✅ | ✅ | · | · | · | · | · |
+| `triage.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
+| `triage.perform` | ✅ | · | · | ✅ | · | · | · | · | · |
 | `appointments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | ✅ | · |
 | `appointments.create` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |
 | `appointments.update` | ✅ | ✅ | ✅ | · | ✅ | · | · | · | · |

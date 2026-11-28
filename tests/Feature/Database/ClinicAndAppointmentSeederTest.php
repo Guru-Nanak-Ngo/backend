@@ -13,6 +13,7 @@ use App\Models\Practitioner;
 use App\Models\TagAssignment;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\VitalSign;
 use App\Services\Settings;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
@@ -58,7 +59,7 @@ class ClinicAndAppointmentSeederTest extends TestCase
 
         $this->assertSame(200, PatientTag::count());
         $this->assertSame(30, PatientTag::query()->whereNotNull('rfid_uid')->count());
-        $this->assertSame(12, Visit::query()->active()->count());
+        $this->assertSame(12, Visit::query()->active()->whereHas('activeTagAssignments')->count());
         $this->assertSame(12, PatientTag::query()->where('status', 'assigned')->count());
         $this->assertSame(2, PatientTag::query()->where('status', 'lost')->count());
         $this->assertSame(0, TagAssignment::query()->active()->whereHas('visit', fn ($query) => $query->where('status', 'checked_out'))->count());
@@ -70,6 +71,7 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $counts = fn () => [
             User::withTrashed()->count(), Patient::count(), Department::count(), Practitioner::count(),
             Appointment::count(), AppointmentFee::count(), PatientTag::count(), Visit::count(),
+            PatientCoverage::count(), VitalSign::count(),
         ];
         $before = $counts();
 
@@ -96,5 +98,15 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->postJson('/api/v1/registration/search', ['patient_id' => $duplicate->ulid])
             ->assertOk()
             ->assertJsonPath('data.0.reasons.0', 'Same phone number and date of birth');
+    }
+
+    public function test_seeds_triage_queue_and_doctor_queue(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertGreaterThan(0, VitalSign::count());
+        $this->assertGreaterThan(0, Visit::query()->active()->where('triage_status', 'pending')->count());
+        $this->assertGreaterThan(0, Visit::query()->active()->where('triage_status', 'done')->count());
+        $this->assertGreaterThanOrEqual(4, Appointment::query()->where('status', 'checked_in')->whereDate('start_at', today())->count());
     }
 }
