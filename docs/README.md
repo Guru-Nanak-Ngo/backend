@@ -68,8 +68,8 @@ Run a single seeder with `php artisan db:seed --class=TestDataSeeder`. To change
 |---|---|---|
 | `release` | `bash bin/release.sh` | Runs once per deploy, before the new code takes traffic |
 | `web` | `vendor/bin/heroku-php-apache2 public/` | HTTP API |
-| `worker` | `php artisan queue:work --tries=3 --timeout=90` | Queued jobs (mail, notifications, exports) |
-| `scheduler` | `php artisan schedule:work` | Scheduled tasks |
+
+Queue `worker` and `scheduler` processes will be added once a feature needs background jobs or scheduled tasks.
 
 `bin/release.sh` is idempotent and stops at the first failing step. In order, it:
 
