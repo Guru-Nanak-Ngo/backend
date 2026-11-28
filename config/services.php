@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    /*
+    | Social Health Authority (SHA) member verification. Only the offline
+    | "mock" driver exists today; see docs/sha-mock.md.
+    */
+    'sha' => [
+        'driver' => env('SHA_DRIVER', 'mock'),
+        'mock_otp' => env('SHA_MOCK_OTP', '123456'),
+    ],
+
 ];

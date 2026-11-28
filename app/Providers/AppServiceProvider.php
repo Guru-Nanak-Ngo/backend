@@ -16,6 +16,8 @@ use App\Models\User;
 use App\Models\Visit;
 use App\Policies\RolePolicy;
 use App\Services\RbacMatrix;
+use App\Services\Sha\MockShaGateway;
+use App\Services\Sha\ShaGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
@@ -35,6 +37,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(RbacMatrix::class);
+
+        $this->app->bind(ShaGateway::class, fn () => match (config('services.sha.driver')) {
+            'mock' => $this->app->make(MockShaGateway::class),
+            default => throw new \InvalidArgumentException('Unknown SHA driver ['.config('services.sha.driver').'].'),
+        });
     }
 
     /**
