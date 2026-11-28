@@ -13,7 +13,9 @@ use App\Models\LabOrderItem;
 use App\Models\LabTest;
 use App\Models\Patient;
 use App\Models\Visit;
+use App\Services\Lab\LabPatientVerifier;
 use App\Services\Lab\LabWorkflow;
+use App\Services\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -117,10 +119,62 @@ class LabController extends Controller
         return ApiResponse::success(new LabOrderResource($labOrder->load(self::RELATIONS)));
     }
 
-    public function collect(Request $request, LabOrder $labOrder): JsonResponse
+    /**
+     * Scan a wristband at the lab: who is this, and is it the right patient for the order?
+     */
+    public function scan(Request $request, LabPatientVerifier $verifier): JsonResponse
+    {
+        abort_unless($request->user()->can('lab_orders.collect') || $request->user()->can('lab_orders.record_results'), 403);
+        $data = $request->validate([
+            'value' => ['required', 'string', 'max:60'],
+            'lab_order_id' => ['nullable', 'string', Rule::exists('lab_orders', 'ulid')],
+        ]);
+
+        $order = isset($data['lab_order_id']) ? LabOrder::query()->where('ulid', $data['lab_order_id'])->first() : null;
+        $result = $verifier->verify($data['value'], $order, $request->user());
+        $patient = $result['patient'];
+
+        $message = match ($result['match']) {
+            true => "Patient confirmed for {$order->order_no}.",
+            false => $patient ? 'WRONG PATIENT. Do not collect or report.' : 'Patient could not be confirmed from this wristband.',
+            null => $patient ? 'Patient identified.' : 'Patient could not be identified from this wristband.',
+        };
+
+        return ApiResponse::success([
+            'match' => $result['match'],
+            'tag' => ['code' => $result['tag']->code, 'status' => $result['tag']->status->value],
+            'patient' => $patient ? [
+                'id' => $patient->ulid,
+                'patient_no' => $patient->patient_no,
+                'full_name' => $patient->fullName(),
+                'gender' => $patient->gender?->value,
+                'date_of_birth' => $patient->date_of_birth?->toDateString(),
+                'age' => $patient->date_of_birth?->age,
+            ] : null,
+            'order' => $order ? ['id' => $order->ulid, 'order_no' => $order->order_no, 'status' => $order->status->value] : null,
+            'open_orders' => $result['open_orders']->map(fn (LabOrder $open) => [
+                'id' => $open->ulid,
+                'order_no' => $open->order_no,
+                'priority' => $open->priority->value,
+                'status' => $open->status->value,
+                'tests' => $open->items->map(fn ($item) => ['code' => $item->test->code, 'name' => $item->test->name, 'status' => $item->status->value, 'specimen_type' => $item->test->specimen_type])->values(),
+            ])->values(),
+            'alerts' => $result['alerts'],
+        ], $message);
+    }
+
+    public function collect(Request $request, LabOrder $labOrder, LabPatientVerifier $verifier, Settings $settings): JsonResponse
     {
         Gate::authorize('lab_orders.collect');
-        $data = $request->validate(['items' => ['nullable', 'array'], 'items.*' => ['string']]);
+        $data = $request->validate([
+            'items' => ['nullable', 'array'],
+            'items.*' => ['string'],
+            'scan_value' => [$settings->get('lab.require_wristband_scan_for_collection') ? 'required' : 'nullable', 'string', 'max:60'],
+        ], ['scan_value.required' => "Scan the patient's wristband before collecting samples."]);
+
+        if (isset($data['scan_value']) && ! $verifier->verify($data['scan_value'], $labOrder, $request->user())['match']) {
+            return ApiResponse::error('The scanned wristband does not belong to this lab order\'s patient. Samples were NOT collected.', 422);
+        }
 
         $this->lab->collect($labOrder, $request->user(), $data['items'] ?? null);
 

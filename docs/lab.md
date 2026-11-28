@@ -183,3 +183,71 @@ Other 422 messages:
 Body: `reason` (required). Allowed only before any result is recorded. Otherwise you get **422** `"Some results are already recorded. This order can no longer be cancelled."`.
 
 All lab actions are audited: `lab_ordered`, `lab_sample_collected`, `lab_results_recorded` (with abnormal and critical flags) and `lab_order_cancelled`.
+
+## Verify the patient at the lab (scan)
+
+`POST /api/v1/lab/scan` lets the lab app scan the patient's wristband, by QR code or RFID, and confirm it's the **right patient** before drawing blood or reporting. It requires `lab_orders.collect` or `lab_orders.record_results` and is rate-limited like `/tags/scan`.
+
+| Field | Rules |
+|---|---|
+| `value` | required. The QR payload (`GNH-TAG-000123`, any case or spacing) or the RFID UID (`04:A1:B2:C3:D4`, `04a1b2c3d4`, …) |
+| `lab_order_id` | optional. The order being worked on. **With it** you get a match / no-match verdict. **Without it** you get the patient and their open lab orders. |
+
+```bash
+curl -X POST https://nanak-api.techlup.co.ke/api/v1/lab/scan \
+  -H "Accept: application/json" -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" \
+  -d '{"value":"04:A1:B2:C3:D4","lab_order_id":"01jr..."}'
+```
+
+**200, right patient:**
+
+```json
+{
+  "success": true,
+  "message": "Patient confirmed for LAB-000123.",
+  "data": {
+    "match": true,
+    "tag": { "code": "GNH-TAG-000016", "status": "assigned" },
+    "patient": { "id": "01jd...", "patient_no": "GNH-000123", "full_name": "Amina Odhiambo", "gender": "female", "date_of_birth": "1990-01-01", "age": 36 },
+    "order": { "id": "01jr...", "order_no": "LAB-000123", "status": "ordered" },
+    "open_orders": [
+      { "id": "01jr...", "order_no": "LAB-000123", "priority": "urgent", "status": "ordered",
+        "tests": [ { "code": "FBC", "name": "Full blood count", "status": "pending", "specimen_type": "blood" } ] }
+    ],
+    "alerts": []
+  }
+}
+```
+
+**200, wrong patient.** The app must block collection and show a red screen:
+
+```json
+{
+  "message": "WRONG PATIENT. Do not collect or report.",
+  "data": {
+    "match": false,
+    "patient": { "full_name": "Brian Mwangi", "...": "..." },
+    "alerts": [ { "level": "danger", "message": "WRONG PATIENT: this wristband belongs to Brian Mwangi (GNH-000456), but LAB-000123 is for Amina Odhiambo (GNH-000123). Do not collect or report." } ]
+  }
+}
+```
+
+| `match` | Meaning | App behaviour |
+|---|---|---|
+| `true` | wristband belongs to the order's patient | green, continue |
+| `false` | a different patient, or the wristband is unpaired, lost or retired | red, stop |
+| `null` | no `lab_order_id` sent: identification only | show the patient and their `open_orders` to pick from |
+
+**Alerts:**
+- `danger`: wrong patient, wristband not paired, or wristband lost or retired (not trusted)
+- `warning`: right patient but the order is already completed or cancelled, or the patient has no open lab orders
+
+An unknown tag returns **404** `"This tag is not registered."`.
+
+Every scan is audited as `lab_patient_verified` with `result` set to `match`, `mismatch` or `identified`. Mismatches are tagged `security`.
+
+### Enforcing the scan at collection
+
+`POST /lab-orders/{id}/collect` accepts an optional `scan_value`. When you send it, the wristband is checked first. A mismatch returns **422** `"The scanned wristband does not belong to this lab order's patient. Samples were NOT collected."` and nothing is changed.
+
+Admins can make the scan mandatory with the setting **`lab.require_wristband_scan_for_collection`** (`PUT /api/v1/settings/lab`, default `false`). When it's on, collecting without a scan returns 422 `errors.scan_value: ["Scan the patient's wristband before collecting samples."]`.

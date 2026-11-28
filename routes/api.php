@@ -123,6 +123,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('visits/{visit}/lab-orders', [LabController::class, 'forVisit'])->name('visits.lab-orders.index');
         Route::get('patients/{patient}/lab-orders', [LabController::class, 'forPatient'])->name('patients.lab-orders');
         Route::get('me/lab-results', [LabController::class, 'mine'])->name('me.lab-results');
+        Route::post('lab/scan', [LabController::class, 'scan'])->middleware('throttle:tag-scan')->name('lab.scan');
         Route::get('lab-orders', [LabController::class, 'index'])->name('lab-orders.index');
         Route::get('lab-orders/{labOrder}', [LabController::class, 'show'])->name('lab-orders.show');
         Route::post('lab-orders/{labOrder}/collect', [LabController::class, 'collect'])->name('lab-orders.collect');

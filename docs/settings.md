@@ -181,3 +181,9 @@ Requests a Daraja OAuth token using the saved key and secret for the selected en
 ## POST `/api/v1/settings/mpesa/rotate-callback-token`
 
 Generates a new secret callback URL (`data.callback_url`). The old URL stops working **immediately**, so rotate only if you think it leaked. The callback URL is sent with every STK push, so you don't need to update anything in Daraja.
+
+## `lab` group
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `require_wristband_scan_for_collection` | bool | `false` | Lab must scan the patient's wristband (QR/RFID) in `POST /lab-orders/{id}/collect` (`scan_value`). See [lab.md](lab.md#verify-the-patient-at-the-lab-scan). |

@@ -81,6 +81,15 @@ return [
         ],
     ],
 
+    'lab' => [
+        'label' => 'Laboratory',
+        'view' => 'settings.view',
+        'update' => 'settings.update',
+        'keys' => [
+            'require_wristband_scan_for_collection' => ['type' => 'bool', 'default' => false, 'label' => 'Require scanning the patient wristband (QR/RFID) before collecting samples'],
+        ],
+    ],
+
     'ai' => [
         'label' => 'AI consultation notes',
         'view' => 'settings.update',
