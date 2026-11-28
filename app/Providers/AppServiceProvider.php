@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Appointment;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Patient;
@@ -44,6 +45,7 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'audit_log' => AuditLog::class,
             'patient' => Patient::class,
+            'appointment' => Appointment::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
             'practitioner_schedule' => PractitionerSchedule::class,

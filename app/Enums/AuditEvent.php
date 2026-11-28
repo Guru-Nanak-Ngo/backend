@@ -18,4 +18,18 @@ enum AuditEvent: string
     case RolesChanged = 'roles_changed';
     case PermissionsChanged = 'permissions_changed';
     case SettingsChanged = 'settings_changed';
+    case AppointmentBooked = 'appointment_booked';
+    case AppointmentApproved = 'appointment_approved';
+    case AppointmentRejected = 'appointment_rejected';
+    case AppointmentCancelled = 'appointment_cancelled';
+    case AppointmentRescheduled = 'appointment_rescheduled';
+    case AppointmentCheckedIn = 'appointment_checked_in';
+    case AppointmentStarted = 'appointment_started';
+    case AppointmentCompleted = 'appointment_completed';
+    case AppointmentNoShow = 'appointment_no_show';
+    case AppointmentExpired = 'appointment_expired';
+    case AppointmentPaymentRequested = 'appointment_payment_requested';
+    case AppointmentPaymentReceived = 'appointment_payment_received';
+    case AppointmentPaymentFailed = 'appointment_payment_failed';
+    case AppointmentPaymentWaived = 'appointment_payment_waived';
 }

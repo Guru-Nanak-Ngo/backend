@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AppointmentActionController;
+use App\Http\Controllers\Api\V1\AppointmentBoardController;
+use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\MyAppointmentController;
 use App\Http\Controllers\Api\V1\MyPatientController;
 use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PermissionController;
@@ -66,6 +70,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::delete('schedules/{schedule}', [PractitionerScheduleController::class, 'destroy'])->name('schedules.destroy');
         Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
         Route::get('availability', AvailabilityController::class)->name('availability');
+
+        Route::get('appointments/board', [AppointmentBoardController::class, 'board'])->name('appointments.board');
+        Route::get('appointments/stats', [AppointmentBoardController::class, 'stats'])->name('appointments.stats');
+        Route::apiResource('appointments', AppointmentController::class)->except('destroy');
+        Route::prefix('appointments/{appointment}')->name('appointments.')->controller(AppointmentActionController::class)->group(function (): void {
+            Route::post('approve', 'approve')->name('approve');
+            Route::post('reject', 'reject')->name('reject');
+            Route::post('cancel', 'cancel')->name('cancel');
+            Route::post('reschedule', 'reschedule')->name('reschedule');
+            Route::post('check-in', 'checkIn')->name('check-in');
+            Route::post('start', 'start')->name('start');
+            Route::post('complete', 'complete')->name('complete');
+            Route::post('no-show', 'noShow')->name('no-show');
+        });
+
+        Route::get('me/appointments', [MyAppointmentController::class, 'index'])->name('me.appointments.index');
+        Route::post('me/appointments', [MyAppointmentController::class, 'store'])->name('me.appointments.store');
+        Route::post('me/appointments/{appointment}/cancel', [MyAppointmentController::class, 'cancel'])->name('me.appointments.cancel');
+        Route::post('me/appointments/{appointment}/reschedule', [MyAppointmentController::class, 'reschedule'])->name('me.appointments.reschedule');
 
         Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');
