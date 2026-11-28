@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
+use App\Http\Controllers\Api\V1\AvailabilityController;
+use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\MyPatientController;
 use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PermissionController;
+use App\Http\Controllers\Api\V1\PractitionerController;
+use App\Http\Controllers\Api\V1\PractitionerScheduleController;
 use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\ScheduleExceptionController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
@@ -52,6 +57,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::apiResource('patients', PatientController::class);
         Route::get('me/patient', [MyPatientController::class, 'show'])->name('me.patient.show');
         Route::patch('me/patient', [MyPatientController::class, 'update'])->name('me.patient.update');
+
+        Route::apiResource('departments', DepartmentController::class);
+        Route::apiResource('practitioners', PractitionerController::class)->except('destroy');
+        Route::get('practitioners/{practitioner}/schedules', [PractitionerScheduleController::class, 'index'])->name('practitioners.schedules.index');
+        Route::post('practitioners/{practitioner}/schedules', [PractitionerScheduleController::class, 'store'])->name('practitioners.schedules.store');
+        Route::put('schedules/{schedule}', [PractitionerScheduleController::class, 'update'])->name('schedules.update');
+        Route::delete('schedules/{schedule}', [PractitionerScheduleController::class, 'destroy'])->name('schedules.destroy');
+        Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
+        Route::get('availability', AvailabilityController::class)->name('availability');
 
         Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');

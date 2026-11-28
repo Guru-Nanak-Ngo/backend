@@ -32,6 +32,8 @@ return [
         'users' => ['view', 'create', 'update', 'delete', 'suspend', 'assign_roles'],
         'roles' => ['view', 'update'],
         'patients' => ['view', 'create', 'update', 'delete', 'view_own', 'update_own'],
+        'departments' => ['view', 'manage'],
+        'schedules' => ['view', 'manage', 'manage_own'],
         'appointments' => ['view', 'create', 'update', 'cancel', 'view_own', 'create_own', 'cancel_own'],
         'medical_records' => ['view', 'create', 'update', 'delete', 'view_own'],
         'prescriptions' => ['view', 'create', 'update', 'delete', 'dispense', 'view_own'],
@@ -54,7 +56,7 @@ return [
             'label' => 'Hospital Administrator',
             'description' => 'Runs the hospital: staff accounts, roles, settings, reports and oversight.',
             'permissions' => [
-                'users.*', 'roles.*', 'settings.*', 'reports.*',
+                'users.*', 'roles.*', 'settings.*', 'reports.*', 'departments.*', 'schedules.view', 'schedules.manage',
                 'patients.view', 'patients.create', 'patients.update', 'patients.delete',
                 'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
                 '*.view', 'audit_logs.view',
@@ -66,6 +68,7 @@ return [
             'description' => 'Consults patients, writes records, prescriptions and lab orders.',
             'permissions' => [
                 'patients.view', 'patients.create', 'patients.update',
+                'departments.view', 'schedules.view', 'schedules.manage_own',
                 'appointments.view', 'appointments.create', 'appointments.update',
                 'medical_records.view', 'medical_records.create', 'medical_records.update', 'medical_records.delete',
                 'prescriptions.view', 'prescriptions.create', 'prescriptions.update', 'prescriptions.delete',
@@ -79,6 +82,7 @@ return [
             'description' => 'Records vitals and notes, assists doctors.',
             'permissions' => [
                 'patients.view', 'patients.create', 'patients.update',
+                'departments.view', 'schedules.view',
                 'appointments.view',
                 'medical_records.view', 'medical_records.create', 'medical_records.update',
                 'prescriptions.view', 'lab_orders.view',
@@ -90,6 +94,7 @@ return [
             'description' => 'Registers patients, books appointments, raises invoices.',
             'permissions' => [
                 'patients.view', 'patients.create', 'patients.update',
+                'departments.view', 'schedules.view',
                 'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
                 'billing.view', 'billing.create', 'billing.update',
             ],

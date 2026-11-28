@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Models\AuditLog;
+use App\Models\Department;
 use App\Models\Patient;
+use App\Models\Practitioner;
+use App\Models\PractitionerSchedule;
+use App\Models\ScheduleException;
 use App\Models\User;
 use App\Policies\RolePolicy;
 use App\Services\RbacMatrix;
@@ -40,6 +44,10 @@ class AppServiceProvider extends ServiceProvider
             'user' => User::class,
             'audit_log' => AuditLog::class,
             'patient' => Patient::class,
+            'department' => Department::class,
+            'practitioner' => Practitioner::class,
+            'practitioner_schedule' => PractitionerSchedule::class,
+            'schedule_exception' => ScheduleException::class,
             'role' => Role::class,
             'permission' => Permission::class,
         ]);
