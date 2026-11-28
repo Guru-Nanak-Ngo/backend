@@ -137,6 +137,35 @@ class PatientControllerTest extends TestCase
         }
     }
 
+    public function test_legacy_national_id_field_is_stored_as_identification(): void
+    {
+        $this->actingAsRole('receptionist');
+
+        $this->postJson('/api/v1/patients', $this->payload())
+            ->assertCreated()
+            ->assertJsonPath('data.identification', ['type' => 'national_id', 'number' => '28765432'])
+            ->assertJsonPath('data.national_id', '28765432');
+    }
+
+    public function test_birth_certificate_identification_is_accepted(): void
+    {
+        $this->actingAsRole('receptionist');
+
+        $this->postJson('/api/v1/patients', $this->payload(['national_id' => null, 'identification_type' => 'birth_certificate', 'identification_number' => 'BC123456']))
+            ->assertCreated()
+            ->assertJsonPath('data.identification.type', 'birth_certificate')
+            ->assertJsonPath('data.national_id', null);
+    }
+
+    public function test_identification_number_without_type_returns_422(): void
+    {
+        $this->actingAsRole('receptionist');
+
+        $this->postJson('/api/v1/patients', $this->payload(['national_id' => null, 'identification_number' => 'X1']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['identification_type']);
+    }
+
     public function test_index_rejects_unknown_sort_with_422(): void
     {
         $this->actingAsRole('receptionist');
@@ -176,7 +205,7 @@ class PatientControllerTest extends TestCase
     public function test_update_changes_fields_and_audits_with_national_id_redacted(): void
     {
         $this->actingAsRole('nurse');
-        $patient = Patient::factory()->create(['national_id' => '11111111', 'address' => 'Old']);
+        $patient = Patient::factory()->create(['identification_number' => '11111111', 'address' => 'Old']);
 
         $this->patchJson("/api/v1/patients/{$patient->ulid}", ['national_id' => '22222222', 'address' => 'Nakuru'])
             ->assertOk()
@@ -184,8 +213,8 @@ class PatientControllerTest extends TestCase
 
         $log = AuditLog::query()->where('auditable_type', 'patient')->where('event', 'updated')->sole();
         $this->assertSame('Nakuru', $log->new_values['address']);
-        $this->assertSame('[redacted]', $log->new_values['national_id']);
-        $this->assertSame('[redacted]', $log->old_values['national_id']);
+        $this->assertSame('[redacted]', $log->new_values['identification_number']);
+        $this->assertSame('[redacted]', $log->old_values['identification_number']);
     }
 
     /**

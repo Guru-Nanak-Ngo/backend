@@ -12,6 +12,11 @@ class UpdatePatientRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        StorePatientRequest::mapLegacyNationalId($this);
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

@@ -50,7 +50,7 @@ class PatientController extends Controller
     {
         Gate::authorize('view', $patient);
 
-        return ApiResponse::success(new PatientResource($patient));
+        return ApiResponse::success(new PatientResource($patient->load('coverages')));
     }
 
     public function update(UpdatePatientRequest $request, Patient $patient): JsonResponse
