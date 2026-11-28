@@ -41,6 +41,8 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `patients.create` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
 | `patients.update` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |
 | `patients.delete` | ✅ | ✅ | · | · | · | · | · | · | · |
+| `patients.register` | ✅ | ✅ | · | ✅ | ✅ | · | · | · | · |
+| `patients.merge` | ✅ | ✅ | · | · | ✅ | · | · | · | · |
 | `patients.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `patients.update_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `departments.view` | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · |

@@ -11,6 +11,8 @@ Backend API for the Guru Nanak Hospital Management System. It serves the **React
 | Audit logs | [audit-logs.md](audit-logs.md) |
 | Admin settings (booking rules, fees, M-Pesa credentials) | [settings.md](settings.md) |
 | Patients registry | [patients.md](patients.md) |
+| Registration at arrival (dedupe → SHA → KYC) | [registration.md](registration.md) |
+| SHA lookup (mock) & test IDs | [sha-mock.md](sha-mock.md) |
 | Departments, doctors, schedules & availability | [departments-schedules.md](departments-schedules.md) |
 | Appointments (staff + patient app) | [appointments.md](appointments.md) |
 | Public booking page API | [public-booking.md](public-booking.md) |
@@ -56,6 +58,7 @@ Environment keys specific to this app:
 | `TestDataSeeder` | demo data on | 60 active staff across roles, 1 suspended per staff role, 100 patient-app users with linked records, 80 walk-in + 20 online patients, 3 soft-deleted nurses |
 | `ClinicSeeder` | demo data on | 8 departments, a practitioner profile + Mon–Fri 08:00–13:00 & 14:00–17:00 / Sat 09:00–13:00 schedule for every doctor, Jamhuri Day closure, sample prices (fees stay **off**) |
 | `AppointmentSeeder` | demo data on | 150 appointments over ±14 days in every status, with timelines |
+| `RegistrationSeeder` | demo data on | SHA cover for ~60% of registered patients, 15 provisional patients booked today/tomorrow (registration queue), 3 typo duplicates to merge |
 | `VisitAndTagSeeder` | demo data on | 200 wristband tags (30 with RFID), 12 patients currently in hospital wearing tags (outpatient, ward, casualty), past visits with released tags, 2 lost tags |
 
 Demo logins (all with password `password`):
@@ -92,7 +95,7 @@ Queue `worker` and `scheduler` processes will be added once a feature needs back
 1. Fails fast if `APP_KEY` is missing
 2. Runs `migrate --force`
 3. Runs `rbac:sync`, applying `config/rbac.php` to roles and permissions
-4. Seeds demo data, only with `SEED_DEMO=true`, and refuses when `APP_ENV=production`
+4. Runs `db:seed --force`: roles always, and demo/test data unless `SEED_DEMO_DATA=false`. Idempotent
 5. Runs `storage:link`
 6. Caches config, routes, views and events (`optimize`)
 7. Runs `queue:restart`, so workers pick up the new code

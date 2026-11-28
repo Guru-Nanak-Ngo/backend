@@ -7,12 +7,14 @@ use App\Models\Appointment;
 use App\Models\AppointmentFee;
 use App\Models\Department;
 use App\Models\Patient;
+use App\Models\PatientCoverage;
 use App\Models\PatientTag;
 use App\Models\Practitioner;
 use App\Models\TagAssignment;
 use App\Models\User;
 use App\Models\Visit;
 use App\Services\Settings;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -38,6 +40,7 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $duplicates = Appointment::query()
+            ->holdingCapacity()
             ->selectRaw('practitioner_id, start_at, count(*) as total')
             ->groupBy('practitioner_id', 'start_at')
             ->havingRaw('count(*) > 1')
@@ -73,5 +76,25 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame($before, $counts());
+    }
+
+    public function test_seeds_registration_queue_coverage_and_duplicates(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-30 07:00'));
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertGreaterThan(50, PatientCoverage::count());
+        $queue = Appointment::query()->whereDate('start_at', '>=', '2026-11-30')
+            ->whereHas('patient', fn ($query) => $query->where('registration_status', 'provisional'))->count();
+        $this->assertGreaterThanOrEqual(15, $queue);
+
+        $this->actingAsRole('receptionist');
+        $duplicate = Patient::query()->where('registration_status', 'provisional')->get()
+            ->first(fn (Patient $candidate) => Patient::query()->where('registration_status', 'registered')
+                ->where('phone', $candidate->phone)->whereDate('date_of_birth', $candidate->date_of_birth)->exists());
+        $this->assertNotNull($duplicate);
+        $this->postJson('/api/v1/registration/search', ['patient_id' => $duplicate->ulid])
+            ->assertOk()
+            ->assertJsonPath('data.0.reasons.0', 'Same phone number and date of birth');
     }
 }

@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             ClinicSeeder::class,
             AppointmentSeeder::class,
             VisitAndTagSeeder::class,
+            RegistrationSeeder::class,
         ]);
     }
 }

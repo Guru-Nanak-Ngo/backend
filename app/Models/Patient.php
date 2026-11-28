@@ -77,6 +77,14 @@ class Patient extends Model
     }
 
     /**
+     * @return HasMany<Appointment, $this>
+     */
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
+    /**
      * @return BelongsTo<Patient, $this>
      */
     public function mergedInto(): BelongsTo
