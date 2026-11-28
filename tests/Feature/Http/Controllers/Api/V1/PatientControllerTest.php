@@ -50,7 +50,8 @@ class PatientControllerTest extends TestCase
 
         $response = $this->postJson('/api/v1/patients', $this->payload())
             ->assertCreated()
-            ->assertJsonPath('message', 'Patient registered.')
+            ->assertJsonPath('message', 'Patient record created. Complete registration (KYC) before check-in.')
+            ->assertJsonPath('data.registration_status', 'provisional')
             ->assertJsonPath('data.full_name', 'Wanjiku Kamau')
             ->assertJsonPath('data.phone', '254712345678')
             ->assertJsonPath('data.next_of_kin.phone', '254722000111')

@@ -8,6 +8,7 @@ use App\Models\Appointment;
 use App\Models\AppointmentStatusChange;
 use App\Models\User;
 use App\Services\PatientBookingRules;
+use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -43,6 +44,7 @@ class AppointmentResource extends JsonResource
                 'phone' => $this->patient->phone,
                 'gender' => $this->patient->gender?->value,
                 'age' => $this->patient->date_of_birth?->age,
+                'registration_status' => $this->patient->registration_status->value,
             ]),
             'department' => $this->whenLoaded('department', fn () => [
                 'slug' => $this->department->slug,
@@ -101,12 +103,15 @@ class AppointmentResource extends JsonResource
         }
 
         $status = $appointment->status;
+        $needsRegistration = ! $appointment->patient->isRegistered();
+        $registrationGate = $needsRegistration && app(Settings::class)->get('registration.require_before_check_in');
 
         $candidates = [
+            'register' => $needsRegistration && $status->isUpcoming() && $viewer->can('patients.register'),
             'approve' => $status === AppointmentStatus::Pending && $viewer->can('approve', $appointment),
             'reject' => $status === AppointmentStatus::Pending && $viewer->can('reject', $appointment),
             'reschedule' => $status->isUpcoming() && $viewer->can('reschedule', $appointment),
-            'check_in' => $status === AppointmentStatus::Approved && $appointment->start_at->isToday() && $viewer->can('checkIn', $appointment),
+            'check_in' => $status === AppointmentStatus::Approved && $appointment->start_at->isToday() && ! $registrationGate && $viewer->can('checkIn', $appointment),
             'start' => $status === AppointmentStatus::CheckedIn && $viewer->can('start', $appointment),
             'complete' => $status === AppointmentStatus::InProgress && $viewer->can('complete', $appointment),
             'no_show' => $status === AppointmentStatus::Approved && $appointment->start_at->isPast() && $viewer->can('markNoShow', $appointment),

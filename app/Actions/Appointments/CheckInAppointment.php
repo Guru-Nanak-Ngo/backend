@@ -12,6 +12,7 @@ use App\Models\Appointment;
 use App\Models\Practitioner;
 use App\Models\User;
 use App\Services\AppointmentStateMachine;
+use App\Services\Settings;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -20,12 +21,16 @@ use Illuminate\Support\Facades\DB;
  */
 class CheckInAppointment
 {
-    public function __construct(private AppointmentStateMachine $stateMachine, private OpenVisit $openVisit) {}
+    public function __construct(private AppointmentStateMachine $stateMachine, private OpenVisit $openVisit, private Settings $settings) {}
 
     public function handle(Appointment $appointment, User $actor): Appointment
     {
         if ($appointment->status === AppointmentStatus::Approved && ! $appointment->start_at->isToday()) {
             throw AppointmentException::rule('Check-in is only possible on the day of the appointment.');
+        }
+
+        if ($this->settings->get('registration.require_before_check_in') && ! $appointment->patient->isRegistered()) {
+            throw AppointmentException::rule("Complete the patient's registration before check-in.");
         }
 
         if (! $appointment->payment_status->isSettled()) {

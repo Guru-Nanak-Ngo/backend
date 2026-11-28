@@ -39,4 +39,8 @@ enum AuditEvent: string
     case TagReleased = 'tag_released';
     case TagStatusChanged = 'tag_status_changed';
     case TagScanned = 'tag_scanned';
+    case ShaLookup = 'sha_lookup';
+    case ShaVerified = 'sha_verified';
+    case PatientRegistered = 'patient_registered';
+    case PatientMerged = 'patient_merged';
 }

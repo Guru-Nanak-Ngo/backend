@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Patients\RegisterPatient;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexPatientRequest;
 use App\Http\Requests\Api\V1\StorePatientRequest;
@@ -29,21 +30,33 @@ class PatientController extends Controller
         return ApiResponse::success(PatientResource::collection($patients));
     }
 
-    public function store(StorePatientRequest $request): JsonResponse
+    public function store(StorePatientRequest $request, RegisterPatient $register): JsonResponse
     {
         Gate::authorize('create', Patient::class);
+
+        if ($request->boolean('complete_registration')) {
+            Gate::authorize('patients.register');
+        }
 
         if ($duplicate = $this->findDuplicate($request->validated())) {
             return $this->duplicateResponse($duplicate);
         }
 
+        $data = collect($request->validated())->except(['complete_registration', 'national_id'])->all();
+
         $patient = Patient::query()->create([
-            ...$request->validated(),
+            ...$data,
             'source' => $request->input('source', 'staff'),
             'registered_by' => $request->user()->id,
-        ]);
+        ])->refresh();
 
-        return ApiResponse::created(new PatientResource($patient->refresh()), 'Patient registered.');
+        if ($request->boolean('complete_registration')) {
+            $patient = $register->handle($patient, 'manual', [], $request->user());
+
+            return ApiResponse::created(new PatientResource($patient), "Patient {$patient->patient_no} registered.");
+        }
+
+        return ApiResponse::created(new PatientResource($patient), 'Patient record created. Complete registration (KYC) before check-in.');
     }
 
     public function show(Patient $patient): JsonResponse

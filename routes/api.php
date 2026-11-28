@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PractitionerController;
 use App\Http\Controllers\Api\V1\PractitionerScheduleController;
 use App\Http\Controllers\Api\V1\PublicBookingController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\ScheduleExceptionController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -93,6 +94,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('roles/{role:name}', [RoleController::class, 'show'])->name('roles.show');
         Route::put('roles/{role:name}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions');
 
+        Route::prefix('registration')->name('registration.')->controller(RegistrationController::class)->group(function (): void {
+            Route::get('queue', 'queue')->name('queue');
+            Route::post('search', 'search')->name('search');
+            Route::post('sha/consent', 'shaConsent')->middleware('throttle:public-write')->name('sha.consent');
+            Route::post('sha/verify', 'shaVerify')->middleware('throttle:public-write')->name('sha.verify');
+        });
+        Route::post('patients/{patient}/register', [RegistrationController::class, 'register'])->name('patients.register');
+        Route::post('patients/{patient}/merge', [RegistrationController::class, 'merge'])->name('patients.merge');
         Route::apiResource('patients', PatientController::class);
         Route::get('me/patient', [MyPatientController::class, 'show'])->name('me.patient.show');
         Route::patch('me/patient', [MyPatientController::class, 'update'])->name('me.patient.update');

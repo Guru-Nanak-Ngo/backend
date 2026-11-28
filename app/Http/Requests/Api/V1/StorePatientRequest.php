@@ -8,6 +8,7 @@ use App\Rules\KenyanPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StorePatientRequest extends FormRequest
 {
@@ -69,8 +70,21 @@ class StorePatientRequest extends FormRequest
     public function rules(): array
     {
         return [
-            ...self::patientRules(),
+            ...($this->boolean('complete_registration') ? RegisterPatientRequest::kycRules() : self::patientRules()),
             'source' => ['nullable', Rule::in(['staff', 'walk_in'])],
+            'complete_registration' => ['nullable', 'boolean'],
         ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isEmpty() && $this->boolean('complete_registration')) {
+                RegisterPatientRequest::assertIdentificationForAdults($validator, $this->input('date_of_birth'), $this->input('identification_number'));
+            }
+        }];
     }
 }

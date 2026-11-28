@@ -31,7 +31,7 @@ return [
     'modules' => [
         'users' => ['view', 'create', 'update', 'delete', 'suspend', 'assign_roles'],
         'roles' => ['view', 'update'],
-        'patients' => ['view', 'create', 'update', 'delete', 'view_own', 'update_own'],
+        'patients' => ['view', 'create', 'update', 'delete', 'register', 'merge', 'view_own', 'update_own'],
         'departments' => ['view', 'manage'],
         'schedules' => ['view', 'manage', 'manage_own'],
         'visits' => ['view', 'open', 'update', 'checkout'],
@@ -63,7 +63,7 @@ return [
             'description' => 'Runs the hospital: staff accounts, roles, settings, reports and oversight.',
             'permissions' => [
                 'users.*', 'roles.*', 'settings.*', 'reports.*', 'departments.*', 'schedules.view', 'schedules.manage',
-                'patients.view', 'patients.create', 'patients.update', 'patients.delete',
+                'patients.view', 'patients.create', 'patients.update', 'patients.delete', 'patients.register', 'patients.merge',
                 'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
                 'appointments.approve', 'appointments.check_in', 'appointments.start', 'appointments.complete',
                 'appointments.mark_no_show', 'appointments.reschedule',
@@ -92,7 +92,7 @@ return [
             'label' => 'Nurse',
             'description' => 'Records vitals and notes, assists doctors.',
             'permissions' => [
-                'patients.view', 'patients.create', 'patients.update',
+                'patients.view', 'patients.create', 'patients.update', 'patients.register',
                 'departments.view', 'schedules.view',
                 'appointments.view', 'appointments.check_in',
                 'visits.view', 'visits.open', 'visits.update', 'visits.checkout',
@@ -106,7 +106,7 @@ return [
             'label' => 'Receptionist',
             'description' => 'Registers patients, books appointments, raises invoices.',
             'permissions' => [
-                'patients.view', 'patients.create', 'patients.update',
+                'patients.view', 'patients.create', 'patients.update', 'patients.register', 'patients.merge',
                 'departments.view', 'schedules.view',
                 'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
                 'appointments.approve', 'appointments.check_in', 'appointments.reschedule', 'appointments.mark_no_show',

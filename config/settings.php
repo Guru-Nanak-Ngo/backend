@@ -51,6 +51,17 @@ return [
         ],
     ],
 
+    'registration' => [
+        'label' => 'Patient registration',
+        'view' => 'settings.view',
+        'update' => 'settings.update',
+        'keys' => [
+            'require_before_check_in' => ['type' => 'bool', 'default' => true, 'label' => 'Patients must be registered (KYC) before check-in'],
+            'require_identification_for_adults' => ['type' => 'bool', 'default' => true, 'label' => 'Adults must provide an identification document'],
+            'adult_age' => ['type' => 'int', 'default' => 18, 'min' => 1, 'max' => 25, 'label' => 'Age from which identification is required'],
+        ],
+    ],
+
     'visits' => [
         'label' => 'Visits & patient tags',
         'view' => 'settings.view',
