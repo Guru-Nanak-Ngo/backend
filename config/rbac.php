@@ -40,7 +40,7 @@ return [
         'billing' => ['view', 'create', 'update', 'delete', 'refund', 'view_own'],
         'reports' => ['view', 'export'],
         'audit_logs' => ['view'],
-        'settings' => ['view', 'update'],
+        'settings' => ['view', 'update', 'manage_payments'],
     ],
 
     'roles' => [

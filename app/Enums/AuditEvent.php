@@ -17,4 +17,5 @@ enum AuditEvent: string
     case StatusChanged = 'status_changed';
     case RolesChanged = 'roles_changed';
     case PermissionsChanged = 'permissions_changed';
+    case SettingsChanged = 'settings_changed';
 }
