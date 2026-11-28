@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers\Api\V1;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\RbacMatrix;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,7 +65,7 @@ class AuditTrailOfAdminActionsTest extends TestCase
         $log = AuditLog::query()->where('event', 'permissions_changed')->sole();
         $this->assertSame('role', $log->auditable_type);
         $this->assertSame('lab_technician', $log->auditable_id);
-        $this->assertSame(['lab_orders.record_results', 'lab_orders.update', 'lab_orders.view', 'patients.view', 'tags.scan'], $log->old_values['permissions']);
+        $this->assertSame(app(RbacMatrix::class)->permissionsFor('lab_technician'), $log->old_values['permissions']);
         $this->assertSame(['patients.view'], $log->new_values['permissions']);
     }
 

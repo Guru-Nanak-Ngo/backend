@@ -8,6 +8,10 @@ use App\Models\AppointmentFee;
 use App\Models\Consultation;
 use App\Models\ConsultationSegment;
 use App\Models\Department;
+use App\Models\LabOrder;
+use App\Models\LabOrderItem;
+use App\Models\LabResult;
+use App\Models\LabTest;
 use App\Models\Patient;
 use App\Models\PatientCoverage;
 use App\Models\PatientTag;
@@ -73,7 +77,7 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $counts = fn () => [
             User::withTrashed()->count(), Patient::count(), Department::count(), Practitioner::count(),
             Appointment::count(), AppointmentFee::count(), PatientTag::count(), Visit::count(),
-            PatientCoverage::count(), VitalSign::count(), Consultation::count(), ConsultationSegment::count(),
+            PatientCoverage::count(), VitalSign::count(), Consultation::count(), ConsultationSegment::count(), LabOrder::count(), LabTest::count(), LabResult::count(),
         ];
         $before = $counts();
 
@@ -123,5 +127,26 @@ class ClinicAndAppointmentSeederTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'awaiting_consent')
             ->assertJsonPath('data.context.latest_vitals.temperature_c', 38.6);
+    }
+
+    public function test_seeds_lab_catalogue_and_orders_in_every_stage(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertGreaterThanOrEqual(10, LabTest::count());
+        foreach (['ordered', 'sample_collected', 'completed'] as $status) {
+            $this->assertGreaterThan(0, LabOrder::query()->where('status', $status)->count(), $status);
+        }
+        $this->assertGreaterThan(0, LabOrderItem::query()->where('has_critical', true)->count());
+    }
+
+    public function test_lab_catalogue_is_seeded_even_when_demo_data_is_off(): void
+    {
+        config(['seeding.demo_data' => false]);
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertGreaterThan(0, LabTest::count());
+        $this->assertSame(0, LabOrder::count());
     }
 }

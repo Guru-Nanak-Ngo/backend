@@ -45,7 +45,7 @@ return [
         ],
         'medical_records' => ['view', 'create', 'update', 'delete', 'view_own'],
         'prescriptions' => ['view', 'create', 'update', 'delete', 'dispense', 'view_own'],
-        'lab_orders' => ['view', 'create', 'update', 'delete', 'record_results', 'view_own'],
+        'lab_orders' => ['view', 'create', 'update', 'delete', 'collect', 'record_results', 'view_own'],
         'pharmacy' => ['view', 'create', 'update', 'delete'],
         'payments' => ['view', 'collect', 'waive'],
         'billing' => ['view', 'create', 'update', 'delete', 'refund', 'view_own'],
@@ -103,7 +103,7 @@ return [
                 'tags.view', 'tags.assign', 'tags.scan', 'vitals.view', 'vitals.record', 'triage.view', 'triage.perform',
                 'consultations.view',
                 'medical_records.view', 'medical_records.create', 'medical_records.update',
-                'prescriptions.view', 'lab_orders.view',
+                'prescriptions.view', 'lab_orders.view', 'lab_orders.collect',
             ],
         ],
 
@@ -137,7 +137,7 @@ return [
             'description' => 'Processes lab orders and records results.',
             'permissions' => [
                 'patients.view',
-                'lab_orders.view', 'lab_orders.update', 'lab_orders.record_results', 'tags.scan',
+                'lab_orders.view', 'lab_orders.update', 'lab_orders.collect', 'lab_orders.record_results', 'tags.scan',
             ],
         ],
 

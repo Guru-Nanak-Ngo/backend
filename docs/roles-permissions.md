@@ -94,6 +94,7 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `lab_orders.create` | ✅ | · | ✅ | · | · | · | · | · | · |
 | `lab_orders.update` | ✅ | · | ✅ | · | · | · | ✅ | · | · |
 | `lab_orders.delete` | ✅ | · | · | · | · | · | · | · | · |
+| `lab_orders.collect` | ✅ | · | · | ✅ | · | · | ✅ | · | · |
 | `lab_orders.record_results` | ✅ | · | · | · | · | · | ✅ | · | · |
 | `lab_orders.view_own` | ✅ | · | · | · | · | · | · | · | ✅ |
 | `pharmacy.view` | ✅ | ✅ | · | · | · | ✅ | · | ✅ | · |

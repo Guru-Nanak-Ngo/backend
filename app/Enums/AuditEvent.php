@@ -54,4 +54,9 @@ enum AuditEvent: string
     case ConsultationNotesEdited = 'consultation_notes_edited';
     case ConsultationSigned = 'consultation_signed';
     case ConsultationCancelled = 'consultation_cancelled';
+    case LabOrdered = 'lab_ordered';
+    case LabSampleCollected = 'lab_sample_collected';
+    case LabResultsRecorded = 'lab_results_recorded';
+    case LabOrderCancelled = 'lab_order_cancelled';
+    case LabPatientVerified = 'lab_patient_verified';
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
 use App\Http\Controllers\Api\V1\ConsultationController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\LabController;
 use App\Http\Controllers\Api\V1\MpesaCallbackController;
 use App\Http\Controllers\Api\V1\MyAppointmentController;
 use App\Http\Controllers\Api\V1\MyPatientController;
@@ -117,6 +118,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
         Route::get('availability', AvailabilityController::class)->name('availability');
 
+        Route::get('lab-tests', [LabController::class, 'tests'])->name('lab-tests.index');
+        Route::post('visits/{visit}/lab-orders', [LabController::class, 'store'])->name('visits.lab-orders.store');
+        Route::get('visits/{visit}/lab-orders', [LabController::class, 'forVisit'])->name('visits.lab-orders.index');
+        Route::get('patients/{patient}/lab-orders', [LabController::class, 'forPatient'])->name('patients.lab-orders');
+        Route::get('me/lab-results', [LabController::class, 'mine'])->name('me.lab-results');
+        Route::get('lab-orders', [LabController::class, 'index'])->name('lab-orders.index');
+        Route::get('lab-orders/{labOrder}', [LabController::class, 'show'])->name('lab-orders.show');
+        Route::post('lab-orders/{labOrder}/collect', [LabController::class, 'collect'])->name('lab-orders.collect');
+        Route::post('lab-orders/{labOrder}/cancel', [LabController::class, 'cancel'])->name('lab-orders.cancel');
+        Route::post('lab-order-items/{labOrderItem}/results', [LabController::class, 'results'])->name('lab-order-items.results');
         Route::get('consultations/active', [ConsultationController::class, 'active'])->name('consultations.active');
         Route::get('appointments/{appointment}/consultation', [ConsultationController::class, 'forAppointment'])->name('appointments.consultation');
         Route::prefix('consultations/{consultation}')->name('consultations.')->controller(ConsultationController::class)->group(function (): void {

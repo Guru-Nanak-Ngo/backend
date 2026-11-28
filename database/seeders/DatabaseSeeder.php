@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(RolePermissionSeeder::class);
+        $this->call([RolePermissionSeeder::class, LabCatalogSeeder::class]);
 
         if (! config('seeding.demo_data')) {
             return;
@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             RegistrationSeeder::class,
             TriageSeeder::class,
             ConsultationSeeder::class,
+            LabOrderSeeder::class,
         ]);
     }
 }
