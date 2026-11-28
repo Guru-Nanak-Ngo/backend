@@ -10,11 +10,12 @@ use App\Models\Appointment;
 use App\Models\User;
 use App\Models\Visit;
 use App\Services\AppointmentStateMachine;
+use App\Services\Consultations\ConsultationSessions;
 use App\Services\Settings;
 
 class StartConsultation
 {
-    public function __construct(private AppointmentStateMachine $stateMachine, private Settings $settings) {}
+    public function __construct(private AppointmentStateMachine $stateMachine, private Settings $settings, private ConsultationSessions $sessions) {}
 
     public function handle(Appointment $appointment, User $actor): Appointment
     {
@@ -22,9 +23,13 @@ class StartConsultation
             throw AppointmentException::rule('The patient has not been triaged yet. A nurse must record vitals and set the priority first.');
         }
 
-        return $this->stateMachine->transition($appointment, AppointmentStatus::InProgress, AppointmentEvent::Started, $actor, ActorType::Staff, null, [
+        $this->stateMachine->transition($appointment, AppointmentStatus::InProgress, AppointmentEvent::Started, $actor, ActorType::Staff, null, [
             'started_at' => now(),
         ]);
+
+        $this->sessions->open($appointment, $actor);
+
+        return $appointment;
     }
 
     public static function isTriaged(Appointment $appointment): bool

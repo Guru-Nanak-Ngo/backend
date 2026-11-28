@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\AppointmentPaymentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
+use App\Http\Controllers\Api\V1\ConsultationController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\MpesaCallbackController;
 use App\Http\Controllers\Api\V1\MyAppointmentController;
@@ -116,6 +117,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
         Route::get('availability', AvailabilityController::class)->name('availability');
 
+        Route::get('consultations/active', [ConsultationController::class, 'active'])->name('consultations.active');
+        Route::get('appointments/{appointment}/consultation', [ConsultationController::class, 'forAppointment'])->name('appointments.consultation');
+        Route::prefix('consultations/{consultation}')->name('consultations.')->controller(ConsultationController::class)->group(function (): void {
+            Route::get('/', 'show')->name('show');
+            Route::post('consent', 'consent')->name('consent');
+            Route::post('audio', 'audio')->middleware('throttle:consultation-audio')->name('audio');
+            Route::post('transcript', 'transcript')->name('transcript');
+            Route::post('pause', 'pause')->name('pause');
+            Route::post('resume', 'resume')->name('resume');
+        });
         Route::get('appointments/doctor-queue', [TriageController::class, 'doctorQueue'])->name('appointments.doctor-queue');
         Route::get('triage/queue', [TriageController::class, 'queue'])->name('triage.queue');
         Route::get('visits/{visit}/vitals', [TriageController::class, 'index'])->name('visits.vitals.index');

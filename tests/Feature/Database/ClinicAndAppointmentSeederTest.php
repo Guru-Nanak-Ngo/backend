@@ -95,9 +95,8 @@ class ClinicAndAppointmentSeederTest extends TestCase
             ->first(fn (Patient $candidate) => Patient::query()->where('registration_status', 'registered')
                 ->where('phone', $candidate->phone)->whereDate('date_of_birth', $candidate->date_of_birth)->exists());
         $this->assertNotNull($duplicate);
-        $this->postJson('/api/v1/registration/search', ['patient_id' => $duplicate->ulid])
-            ->assertOk()
-            ->assertJsonPath('data.0.reasons.0', 'Same phone number and date of birth');
+        $reasons = $this->postJson('/api/v1/registration/search', ['patient_id' => $duplicate->ulid])->assertOk()->json('data.0.reasons');
+        $this->assertContains('Same phone number and date of birth', $reasons);
     }
 
     public function test_seeds_triage_queue_and_doctor_queue(): void

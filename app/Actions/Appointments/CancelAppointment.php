@@ -7,9 +7,11 @@ use App\Enums\ActorType;
 use App\Enums\AppointmentEvent;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\Consultation;
 use App\Models\User;
 use App\Models\Visit;
 use App\Services\AppointmentStateMachine;
+use App\Services\Consultations\ConsultationSessions;
 
 class CancelAppointment
 {
@@ -24,6 +26,10 @@ class CancelAppointment
             'cancelled_at' => now(),
             'cancellation_reason' => $reason,
         ]);
+
+        if ($consultation = Consultation::query()->where('appointment_id', $appointment->id)->first()) {
+            app(ConsultationSessions::class)->cancel($consultation, $actor);
+        }
 
         if ($wasCheckedIn) {
             $visit = Visit::query()->active()->where('appointment_id', $appointment->id)->first();

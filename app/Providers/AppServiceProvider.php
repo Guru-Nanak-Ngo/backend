@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Appointment;
 use App\Models\AppointmentFee;
 use App\Models\AuditLog;
+use App\Models\Consultation;
 use App\Models\Department;
 use App\Models\Patient;
 use App\Models\PatientTag;
@@ -62,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
             'payment' => Payment::class,
             'visit' => Visit::class,
             'vital_sign' => VitalSign::class,
+            'consultation' => Consultation::class,
             'patient_tag' => PatientTag::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
@@ -84,6 +86,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-write', fn (Request $request) => Limit::perMinute(10)->by('public-write|'.$request->ip()));
 
         RateLimiter::for('tag-scan', fn (Request $request) => Limit::perMinute(120)->by('tag-scan|'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
+
+        RateLimiter::for('consultation-audio', fn (Request $request) => Limit::perMinute(240)->by('consultation-audio|'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by(
             $request->user()?->getAuthIdentifier() ?: $request->ip()

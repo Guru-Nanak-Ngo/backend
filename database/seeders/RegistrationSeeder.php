@@ -75,7 +75,7 @@ class RegistrationSeeder extends Seeder
             ->orderBy('id')->limit(self::DUPLICATES)->get()
             ->each(fn (Patient $original) => Patient::factory()->fromPublicBooking()->create([
                 'first_name' => $original->first_name,
-                'last_name' => substr($original->last_name, 0, -1).'h',
+                'last_name' => substr($original->last_name, 0, -1).(str_ends_with($original->last_name, 'h') ? 'x' : 'h'),
                 'phone' => $original->phone,
                 'date_of_birth' => $original->date_of_birth,
                 'gender' => $original->gender,

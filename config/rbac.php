@@ -38,6 +38,7 @@ return [
         'tags' => ['view', 'manage', 'assign', 'scan'],
         'vitals' => ['view', 'record'],
         'triage' => ['view', 'perform'],
+        'consultations' => ['view', 'conduct', 'sign'],
         'appointments' => [
             'view', 'create', 'update', 'cancel', 'approve', 'check_in', 'start', 'complete', 'mark_no_show', 'reschedule',
             'view_own', 'create_own', 'cancel_own', 'reschedule_own',
@@ -83,6 +84,7 @@ return [
                 'appointments.view', 'appointments.create', 'appointments.update',
                 'appointments.start', 'appointments.complete', 'appointments.mark_no_show', 'appointments.reschedule',
                 'visits.view', 'visits.update', 'tags.scan', 'vitals.view', 'vitals.record', 'triage.view',
+                'consultations.view', 'consultations.conduct', 'consultations.sign',
                 'medical_records.view', 'medical_records.create', 'medical_records.update', 'medical_records.delete',
                 'prescriptions.view', 'prescriptions.create', 'prescriptions.update', 'prescriptions.delete',
                 'lab_orders.view', 'lab_orders.create', 'lab_orders.update',
@@ -99,6 +101,7 @@ return [
                 'appointments.view', 'appointments.check_in',
                 'visits.view', 'visits.open', 'visits.update', 'visits.checkout',
                 'tags.view', 'tags.assign', 'tags.scan', 'vitals.view', 'vitals.record', 'triage.view', 'triage.perform',
+                'consultations.view',
                 'medical_records.view', 'medical_records.create', 'medical_records.update',
                 'prescriptions.view', 'lab_orders.view',
             ],

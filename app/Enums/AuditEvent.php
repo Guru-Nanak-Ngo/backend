@@ -44,4 +44,14 @@ enum AuditEvent: string
     case PatientRegistered = 'patient_registered';
     case PatientMerged = 'patient_merged';
     case TriageCompleted = 'triage_completed';
+    case ConsultationStarted = 'consultation_started';
+    case ConsultationConsent = 'consultation_consent';
+    case ConsultationPaused = 'consultation_paused';
+    case ConsultationResumed = 'consultation_resumed';
+    case ConsultationStopped = 'consultation_stopped';
+    case ConsultationNotesGenerated = 'consultation_notes_generated';
+    case ConsultationNotesFailed = 'consultation_notes_failed';
+    case ConsultationNotesEdited = 'consultation_notes_edited';
+    case ConsultationSigned = 'consultation_signed';
+    case ConsultationCancelled = 'consultation_cancelled';
 }
