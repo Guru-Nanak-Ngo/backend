@@ -23,7 +23,7 @@ use Illuminate\Validation\Rule;
 
 class VisitController extends Controller
 {
-    public const RELATIONS = ['patient', 'appointment', 'department', 'practitioner.user', 'openedBy', 'closedBy'];
+    public const RELATIONS = ['patient', 'appointment', 'department', 'practitioner.user', 'openedBy', 'closedBy', 'activeTagAssignments.tag'];
 
     public function index(Request $request, Settings $settings): JsonResponse
     {

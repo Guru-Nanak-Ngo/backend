@@ -49,6 +49,12 @@ class VisitResource extends JsonResource
             'closed_at' => $this->closed_at?->toIso8601String(),
             'closed_by' => $this->whenLoaded('closedBy', fn () => $this->closedBy ? ['name' => $this->closedBy->name] : null),
             'checkout_reason' => $this->checkout_reason,
+            'active_tags' => $this->whenLoaded('activeTagAssignments', fn () => $this->activeTagAssignments->map(fn ($assignment) => [
+                'id' => $assignment->tag->ulid,
+                'code' => $assignment->tag->code,
+                'has_rfid' => $assignment->tag->rfid_uid !== null,
+                'assigned_at' => $assignment->assigned_at->toIso8601String(),
+            ])->values()),
             'duration_minutes' => (int) $this->opened_at->diffInMinutes($end),
             'allowed_actions' => $viewer ? array_values(array_filter([
                 $viewer->can('update', $this->resource) ? 'update' : null,

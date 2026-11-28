@@ -35,6 +35,7 @@ return [
         'departments' => ['view', 'manage'],
         'schedules' => ['view', 'manage', 'manage_own'],
         'visits' => ['view', 'open', 'update', 'checkout'],
+        'tags' => ['view', 'manage', 'assign', 'scan'],
         'appointments' => [
             'view', 'create', 'update', 'cancel', 'approve', 'check_in', 'start', 'complete', 'mark_no_show', 'reschedule',
             'view_own', 'create_own', 'cancel_own', 'reschedule_own',
@@ -66,7 +67,7 @@ return [
                 'appointments.view', 'appointments.create', 'appointments.update', 'appointments.cancel',
                 'appointments.approve', 'appointments.check_in', 'appointments.start', 'appointments.complete',
                 'appointments.mark_no_show', 'appointments.reschedule',
-                'payments.*', 'visits.*',
+                'payments.*', 'visits.*', 'tags.*',
                 '*.view', 'audit_logs.view',
             ],
         ],
@@ -79,7 +80,7 @@ return [
                 'departments.view', 'schedules.view', 'schedules.manage_own',
                 'appointments.view', 'appointments.create', 'appointments.update',
                 'appointments.start', 'appointments.complete', 'appointments.mark_no_show', 'appointments.reschedule',
-                'visits.view', 'visits.update',
+                'visits.view', 'visits.update', 'tags.scan',
                 'medical_records.view', 'medical_records.create', 'medical_records.update', 'medical_records.delete',
                 'prescriptions.view', 'prescriptions.create', 'prescriptions.update', 'prescriptions.delete',
                 'lab_orders.view', 'lab_orders.create', 'lab_orders.update',
@@ -95,6 +96,7 @@ return [
                 'departments.view', 'schedules.view',
                 'appointments.view', 'appointments.check_in',
                 'visits.view', 'visits.open', 'visits.update', 'visits.checkout',
+                'tags.view', 'tags.assign', 'tags.scan',
                 'medical_records.view', 'medical_records.create', 'medical_records.update',
                 'prescriptions.view', 'lab_orders.view',
             ],
@@ -110,6 +112,7 @@ return [
                 'appointments.approve', 'appointments.check_in', 'appointments.reschedule', 'appointments.mark_no_show',
                 'payments.view', 'payments.collect',
                 'visits.view', 'visits.open', 'visits.checkout',
+                'tags.view', 'tags.manage', 'tags.assign', 'tags.scan',
                 'billing.view', 'billing.create', 'billing.update',
             ],
         ],
@@ -120,7 +123,7 @@ return [
             'permissions' => [
                 'patients.view',
                 'prescriptions.view', 'prescriptions.dispense',
-                'pharmacy.*',
+                'pharmacy.*', 'tags.scan',
             ],
         ],
 
@@ -129,7 +132,7 @@ return [
             'description' => 'Processes lab orders and records results.',
             'permissions' => [
                 'patients.view',
-                'lab_orders.view', 'lab_orders.update', 'lab_orders.record_results',
+                'lab_orders.view', 'lab_orders.update', 'lab_orders.record_results', 'tags.scan',
             ],
         ],
 

@@ -7,6 +7,7 @@ use App\Models\AppointmentFee;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Patient;
+use App\Models\PatientTag;
 use App\Models\Payment;
 use App\Models\Practitioner;
 use App\Models\PractitionerSchedule;
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
             'appointment_fee' => AppointmentFee::class,
             'payment' => Payment::class,
             'visit' => Visit::class,
+            'patient_tag' => PatientTag::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
             'practitioner_schedule' => PractitionerSchedule::class,
@@ -71,6 +73,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(60)->by('public|'.$request->ip()));
 
         RateLimiter::for('public-write', fn (Request $request) => Limit::perMinute(10)->by('public-write|'.$request->ip()));
+
+        RateLimiter::for('tag-scan', fn (Request $request) => Limit::perMinute(120)->by('tag-scan|'.($request->user()?->getAuthIdentifier() ?: $request->ip())));
 
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by(
             $request->user()?->getAuthIdentifier() ?: $request->ip()

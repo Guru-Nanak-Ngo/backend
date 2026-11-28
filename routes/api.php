@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\MpesaCallbackController;
 use App\Http\Controllers\Api\V1\MyAppointmentController;
 use App\Http\Controllers\Api\V1\MyPatientController;
 use App\Http\Controllers\Api\V1\PatientController;
+use App\Http\Controllers\Api\V1\PatientTagController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\PractitionerController;
@@ -138,6 +139,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('patients/{patient}/visits', [VisitController::class, 'forPatient'])->name('patients.visits');
         Route::apiResource('visits', VisitController::class)->except('destroy');
         Route::post('visits/{visit}/checkout', [VisitController::class, 'checkout'])->name('visits.checkout');
+
+        Route::prefix('tags')->name('tags.')->controller(PatientTagController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::post('batch', 'batch')->name('batch');
+            Route::post('pair', 'pair')->name('pair');
+            Route::post('scan', 'scan')->middleware('throttle:tag-scan')->name('scan');
+            Route::get('{tag}', 'show')->name('show');
+            Route::patch('{tag}', 'update')->name('update');
+            Route::post('{tag}/release', 'release')->name('release');
+            Route::post('{tag}/lost', 'lost')->name('lost');
+            Route::post('{tag}/retire', 'retire')->name('retire');
+        });
 
         Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function (): void {
             Route::get('/', 'index')->name('index');

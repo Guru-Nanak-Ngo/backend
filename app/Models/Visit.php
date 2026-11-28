@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A patient's time in the hospital. At most one active visit per patient.
@@ -94,6 +95,16 @@ class Visit extends Model
     public function closedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'closed_by')->withTrashed();
+    }
+
+    /**
+     * Tags currently paired to this visit.
+     *
+     * @return HasMany<TagAssignment, $this>
+     */
+    public function activeTagAssignments(): HasMany
+    {
+        return $this->hasMany(TagAssignment::class)->whereNull('released_at');
     }
 
     public function isActive(): bool

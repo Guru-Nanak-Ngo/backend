@@ -34,4 +34,9 @@ enum AuditEvent: string
     case AppointmentPaymentWaived = 'appointment_payment_waived';
     case VisitOpened = 'visit_opened';
     case VisitCheckedOut = 'visit_checked_out';
+    case TagsRegistered = 'tags_registered';
+    case TagPaired = 'tag_paired';
+    case TagReleased = 'tag_released';
+    case TagStatusChanged = 'tag_status_changed';
+    case TagScanned = 'tag_scanned';
 }
