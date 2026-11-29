@@ -24,6 +24,7 @@ use Illuminate\Support\Str;
 
 /**
  * Collecting appointment fees: M-Pesa STK push, callbacks, cash and waivers.
+ * Callbacks for visit-bill payments are routed to BillPayments.
  */
 class AppointmentPayments
 {
@@ -254,6 +255,12 @@ class AppointmentPayments
             'raw_callback' => $raw,
             'paid_at' => $status === TransactionStatus::Success ? now() : null,
         ]);
+
+        if ($payment->bill_id !== null) {
+            app(BillPayments::class)->applyResult($payment);
+
+            return $payment->refresh();
+        }
 
         $appointment = $payment->appointment()->lockForUpdate()->first();
 

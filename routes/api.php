@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\AppointmentPaymentController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
+use App\Http\Controllers\Api\V1\BillController;
 use App\Http\Controllers\Api\V1\ConsultationController;
 use App\Http\Controllers\Api\V1\DepartmentController;
 use App\Http\Controllers\Api\V1\DrugController;
@@ -119,6 +120,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
         Route::get('availability', AvailabilityController::class)->name('availability');
 
+        Route::get('bills', [BillController::class, 'index'])->name('bills.index');
+        Route::get('bills/{bill}', [BillController::class, 'show'])->name('bills.show');
+        Route::get('visits/{visit}/bill', [BillController::class, 'forVisit'])->name('visits.bill');
+        Route::post('bills/{bill}/payments/mpesa', [BillController::class, 'mpesa'])->name('bills.payments.mpesa');
+        Route::post('bills/{bill}/payments/cash', [BillController::class, 'cash'])->name('bills.payments.cash');
+        Route::post('bills/{bill}/payments/waive', [BillController::class, 'waive'])->name('bills.payments.waive');
+        Route::get('me/bills', [BillController::class, 'mine'])->name('me.bills');
         Route::get('drugs', [DrugController::class, 'index'])->name('drugs.index');
         Route::post('drugs', [DrugController::class, 'store'])->name('drugs.store');
         Route::get('drugs/{drug}', [DrugController::class, 'show'])->name('drugs.show');

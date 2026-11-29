@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Appointment;
 use App\Models\AppointmentFee;
 use App\Models\AuditLog;
+use App\Models\Bill;
 use App\Models\Consultation;
 use App\Models\Department;
 use App\Models\Drug;
@@ -72,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
             'consultation' => Consultation::class,
             'lab_order' => LabOrder::class,
             'drug' => Drug::class,
+            'bill' => Bill::class,
             'patient_tag' => PatientTag::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,

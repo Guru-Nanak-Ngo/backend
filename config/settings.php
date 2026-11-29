@@ -81,6 +81,23 @@ return [
         ],
     ],
 
+    'pharmacy' => [
+        'label' => 'Pharmacy',
+        'view' => 'settings.view',
+        'update' => 'settings.manage_payments',
+        'keys' => [
+            'billing_enabled' => ['type' => 'bool', 'default' => false, 'label' => 'Bill patients for drugs dispensed'],
+            'payment_timing' => [
+                'type' => 'enum', 'default' => 'before_dispense', 'label' => 'When patients pay for drugs',
+                'options' => [
+                    'before_dispense' => 'Before the drugs are handed over',
+                    'at_checkout' => 'Added to the visit bill, paid before checkout',
+                ],
+            ],
+            'block_checkout_with_balance' => ['type' => 'bool', 'default' => true, 'label' => 'Block visit checkout while the bill has a balance (when billing is on)'],
+        ],
+    ],
+
     'lab' => [
         'label' => 'Laboratory',
         'view' => 'settings.view',

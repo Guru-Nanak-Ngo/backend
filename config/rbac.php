@@ -129,6 +129,7 @@ return [
                 'patients.view',
                 'prescriptions.view', 'prescriptions.dispense',
                 'pharmacy.*', 'tags.scan',
+                'billing.view', 'payments.view', 'payments.collect',
             ],
         ],
 

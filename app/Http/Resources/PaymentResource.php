@@ -29,11 +29,12 @@ class PaymentResource extends JsonResource
             'result_desc' => $this->result_desc,
             'environment' => $this->environment,
             'initiated_by' => $this->whenLoaded('initiator', fn () => $this->initiator ? ['name' => $this->initiator->name] : null),
-            'appointment' => $this->whenLoaded('appointment', fn () => [
+            'appointment' => $this->whenLoaded('appointment', fn () => $this->appointment ? [
                 'id' => $this->appointment->ulid,
                 'reference' => $this->appointment->reference,
                 'start_at' => $this->appointment->start_at->toIso8601String(),
-            ]),
+            ] : null),
+            'bill' => $this->whenLoaded('bill', fn () => $this->bill ? ['id' => $this->bill->ulid, 'bill_no' => $this->bill->bill_no] : null),
             'patient' => $this->whenLoaded('patient', fn () => [
                 'id' => $this->patient->ulid,
                 'patient_no' => $this->patient->patient_no,

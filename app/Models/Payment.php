@@ -13,11 +13,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'appointment_id', 'patient_id', 'method', 'status', 'amount', 'currency', 'phone', 'merchant_request_id',
+    'appointment_id', 'bill_id', 'patient_id', 'method', 'status', 'amount', 'currency', 'phone', 'merchant_request_id',
     'checkout_request_id', 'mpesa_receipt', 'reference', 'result_code', 'result_desc', 'raw_callback',
     'environment', 'initiated_by', 'paid_at',
 ])]
-#[Hidden(['id', 'appointment_id', 'patient_id', 'initiated_by', 'raw_callback'])]
+#[Hidden(['id', 'appointment_id', 'bill_id', 'patient_id', 'initiated_by', 'raw_callback'])]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
@@ -42,6 +42,14 @@ class Payment extends Model
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(Appointment::class);
+    }
+
+    /**
+     * @return BelongsTo<Bill, $this>
+     */
+    public function bill(): BelongsTo
+    {
+        return $this->belongsTo(Bill::class);
     }
 
     /**

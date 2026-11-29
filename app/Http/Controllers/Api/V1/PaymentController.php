@@ -36,7 +36,7 @@ class PaymentController extends Controller
         ]);
 
         $payments = Payment::query()
-            ->with(['appointment', 'patient', 'initiator'])
+            ->with(['appointment', 'bill', 'patient', 'initiator'])
             ->when($data['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($data['method'] ?? null, fn ($query, $method) => $query->where('method', $method))
             ->when($data['from'] ?? null, fn ($query, $from) => $query->where('created_at', '>=', CarbonImmutable::parse($from)->startOfDay()))
@@ -64,7 +64,7 @@ class PaymentController extends Controller
     {
         Gate::authorize('payments.view');
 
-        return ApiResponse::success(new PaymentResource($payment->load(['appointment', 'patient', 'initiator'])));
+        return ApiResponse::success(new PaymentResource($payment->load(['appointment', 'bill', 'patient', 'initiator'])));
     }
 
     /**
@@ -77,7 +77,7 @@ class PaymentController extends Controller
         $payment = $payments->query($payment);
 
         return ApiResponse::success(
-            new PaymentResource($payment->load(['appointment', 'patient', 'initiator'])),
+            new PaymentResource($payment->load(['appointment', 'bill', 'patient', 'initiator'])),
             $payment->status->isFinal() ? 'Payment status updated.' : 'M-Pesa has not completed this payment yet.',
         );
     }
