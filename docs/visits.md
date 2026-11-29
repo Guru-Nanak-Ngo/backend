@@ -102,6 +102,8 @@ Change `type`, `location` or `notes`, e.g. move a patient to another bed. A chec
 
 ## POST `/api/v1/visits/{id}/checkout`
 
+> At reception, scan the patient's card instead: [reception-checkout.md](reception-checkout.md) (`POST /visits/checkout/scan`). It previews what's still open, then checks out and unpairs the card.
+
 Body: `reason?` (≤500), e.g. "Discharged home". Closes the visit and **releases all tags paired to it**.
 - **200** `"Patient checked out."`
 - **422** `"This visit is already checked out."`

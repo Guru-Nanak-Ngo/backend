@@ -23,6 +23,7 @@ Backend API for the Guru Nanak Hospital Management System. It serves the **React
 | Laboratory: orders, samples, results | [lab.md](lab.md) |
 | Pharmacy: prescriptions, dispensing, drug stock | [pharmacy.md](pharmacy.md) |
 | Billing: visit bills and payments | [billing.md](billing.md) |
+| Reception checkout by card scan (QR / RFID) | [reception-checkout.md](reception-checkout.md) |
 | AI phone agent: access token & booking | [ai-agent.md](ai-agent.md) |
 | Patient identification tags (QR / RFID) | [patient-tags.md](patient-tags.md) |
 
@@ -69,7 +70,7 @@ Environment keys specific to this app:
 | `TriageSeeder` | demo data on | vitals with varied profiles (normal, fever, hypertensive, septic) for patients in the hospital, some triaged and some waiting, plus 6 patients checked in today for the doctor queue |
 | `ConsultationSeeder` | demo data on | 5 signed consultations with transcripts and notes, 1 draft awaiting review, and a live session (awaiting consent) for `doctor@gurunanak.test` to join from the Take Notes app |
 | `DrugCatalogSeeder` | demo data on | 30 common OPD drugs with KES prices and stock (a few low or out of stock). Never overwrites later price or stock changes |
-| `PrescriptionSeeder` | demo data on | Pharmacy queue: 2 pending, 1 awaiting payment (open bill), 2 dispensed (one with a paid bill), 1 partly dispensed |
+| `PrescriptionSeeder` | demo data on | Pharmacy queue on patients wearing a card: 2 pending, 1 awaiting payment (open bill), 2 dispensed (one with a paid bill), 1 partly dispensed. The dispensed patients can be scanned out at reception |
 | `LabOrderSeeder` | demo data on | Lab orders for patients in the hospital: awaiting collection, awaiting results, and completed (including critical values) |
 | `VisitAndTagSeeder` | demo data on | 200 wristband tags (30 with RFID), 12 patients currently in hospital wearing tags (outpatient, ward, casualty), past visits with released tags, 2 lost tags |
 

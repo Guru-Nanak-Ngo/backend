@@ -168,4 +168,18 @@ class ClinicAndAppointmentSeederTest extends TestCase
         $this->assertSame(1, Bill::query()->where('status', 'open')->count());
         $this->assertFalse(app(Settings::class)->get('pharmacy.billing_enabled'));
     }
+
+    public function test_seeds_a_card_wearing_patient_ready_to_check_out_at_reception(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $paid = Bill::query()->where('status', 'settled')->sole()->visit;
+        $card = $paid->activeTagAssignments()->sole()->tag;
+        $this->actingAsRole('receptionist');
+
+        $this->postJson('/api/v1/visits/checkout/scan', ['value' => $card->code])
+            ->assertOk()
+            ->assertJsonPath('data.can_checkout', true)
+            ->assertJsonPath('data.checklist.bill.status', 'settled')
+            ->assertJsonPath('data.checklist.open_prescriptions', []);
+    }
 }

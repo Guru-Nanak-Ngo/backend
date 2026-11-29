@@ -65,3 +65,5 @@ curl -X POST https://nanak-api.techlup.co.ke/api/v1/bills/01jx.../payments/mpesa
 | waive, disabled | 422 `Fee waivers are disabled in the billing settings.` |
 
 Every payment and waiver is audited as `bill_payment_received` or `bill_waived`, with the amount, method, reference or reason.
+
+At reception, an unpaid bill shows as the `unpaid_bill` blocker when the patient's card is scanned for checkout. See [reception-checkout.md](reception-checkout.md).

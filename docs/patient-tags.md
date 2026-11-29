@@ -208,3 +208,8 @@ curl -X POST https://nanak-api.techlup.co.ke/api/v1/tags/scan \
 - Reception: check in → "Scan wristband" → pair.
 - Wards, lab, pharmacy: a "Scan patient" button → identity card with alerts.
 - Admin: tag inventory with status counts and lost-tag reports.
+
+
+## Checkout at reception
+
+Reception scans the card to check the patient out, which also unpairs the card. See [reception-checkout.md](reception-checkout.md).

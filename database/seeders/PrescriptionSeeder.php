@@ -14,7 +14,8 @@ use Illuminate\Database\Seeder;
 /**
  * Pharmacy test data for patients in the hospital: prescriptions waiting at the counter,
  * one charged and awaiting payment, dispensed ones (paid bill, and billing off) and a
- * partly dispensed one with a drug the pharmacy does not stock.
+ * partly dispensed one with a drug the pharmacy does not stock. Uses patients wearing a card, so the
+ * dispensed ones can be scanned out at reception (POST /visits/checkout/scan).
  * Idempotent: skipped once any prescription exists. The admin's pharmacy billing setting is
  * switched on only while seeding and then put back as it was.
  */
@@ -24,7 +25,7 @@ class PrescriptionSeeder extends Seeder
     {
         $doctor = User::query()->where('email', 'doctor@gurunanak.test')->first();
         $pharmacist = User::query()->where('email', 'pharmacist@gurunanak.test')->first();
-        $visits = Visit::query()->active()->orderByDesc('id')->limit(6)->get()->values();
+        $visits = Visit::query()->active()->whereHas('activeTagAssignments')->orderByDesc('id')->limit(6)->get()->values();
 
         if ($doctor === null || $pharmacist === null || $visits->count() < 6 || Prescription::query()->exists()) {
             return;
