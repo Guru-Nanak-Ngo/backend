@@ -61,4 +61,11 @@ enum AuditEvent: string
     case LabPatientVerified = 'lab_patient_verified';
     case AiAgentTokenGenerated = 'ai_agent_token_generated';
     case AiAgentTokenRevoked = 'ai_agent_token_revoked';
+    case StockAdjusted = 'stock_adjusted';
+    case PrescriptionCreated = 'prescription_created';
+    case PrescriptionCharged = 'prescription_charged';
+    case PrescriptionDispensed = 'prescription_dispensed';
+    case PrescriptionCancelled = 'prescription_cancelled';
+    case BillPaymentReceived = 'bill_payment_received';
+    case BillWaived = 'bill_waived';
 }

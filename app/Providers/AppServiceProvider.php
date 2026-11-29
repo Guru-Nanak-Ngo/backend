@@ -7,6 +7,7 @@ use App\Models\AppointmentFee;
 use App\Models\AuditLog;
 use App\Models\Consultation;
 use App\Models\Department;
+use App\Models\Drug;
 use App\Models\LabOrder;
 use App\Models\Patient;
 use App\Models\PatientTag;
@@ -70,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
             'vital_sign' => VitalSign::class,
             'consultation' => Consultation::class,
             'lab_order' => LabOrder::class,
+            'drug' => Drug::class,
             'patient_tag' => PatientTag::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,

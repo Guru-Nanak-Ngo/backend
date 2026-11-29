@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\AvailabilityController;
 use App\Http\Controllers\Api\V1\ConsultationController;
 use App\Http\Controllers\Api\V1\DepartmentController;
+use App\Http\Controllers\Api\V1\DrugController;
 use App\Http\Controllers\Api\V1\LabController;
 use App\Http\Controllers\Api\V1\MpesaCallbackController;
 use App\Http\Controllers\Api\V1\MyAppointmentController;
@@ -118,6 +119,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::apiResource('schedule-exceptions', ScheduleExceptionController::class)->only(['index', 'store', 'destroy']);
         Route::get('availability', AvailabilityController::class)->name('availability');
 
+        Route::get('drugs', [DrugController::class, 'index'])->name('drugs.index');
+        Route::post('drugs', [DrugController::class, 'store'])->name('drugs.store');
+        Route::get('drugs/{drug}', [DrugController::class, 'show'])->name('drugs.show');
+        Route::patch('drugs/{drug}', [DrugController::class, 'update'])->name('drugs.update');
+        Route::post('drugs/{drug}/stock', [DrugController::class, 'adjustStock'])->name('drugs.stock');
+        Route::get('drugs/{drug}/movements', [DrugController::class, 'movements'])->name('drugs.movements');
         Route::get('lab-tests', [LabController::class, 'tests'])->name('lab-tests.index');
         Route::post('visits/{visit}/lab-orders', [LabController::class, 'store'])->name('visits.lab-orders.store');
         Route::get('visits/{visit}/lab-orders', [LabController::class, 'forVisit'])->name('visits.lab-orders.index');

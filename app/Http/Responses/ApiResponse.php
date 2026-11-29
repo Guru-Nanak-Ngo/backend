@@ -18,8 +18,13 @@ class ApiResponse
      */
     public static function success(mixed $data = null, string $message = 'OK', int $status = 200, array $meta = []): JsonResponse
     {
-        if ($data instanceof ResourceCollection && $data->resource instanceof AbstractPaginator) {
-            $paginator = $data->resource;
+        $paginator = match (true) {
+            $data instanceof ResourceCollection && $data->resource instanceof AbstractPaginator => $data->resource,
+            $data instanceof AbstractPaginator => $data,
+            default => null,
+        };
+
+        if ($paginator !== null) {
             $meta = array_merge([
                 'pagination' => [
                     'current_page' => $paginator->currentPage(),
@@ -28,7 +33,7 @@ class ApiResponse
                     'last_page' => method_exists($paginator, 'lastPage') ? $paginator->lastPage() : null,
                 ],
             ], $meta);
-            $data = $data->collection;
+            $data = $data instanceof ResourceCollection ? $data->collection : $paginator->getCollection()->values();
         }
 
         if ($data instanceof JsonResource) {
