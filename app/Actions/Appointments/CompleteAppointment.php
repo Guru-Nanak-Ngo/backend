@@ -37,7 +37,7 @@ class CompleteAppointment
                 ->where('type', HospitalVisitType::Outpatient)
                 ->first();
 
-            if ($visit) {
+            if ($visit && $this->checkOut->canAutoCheckOut($visit)) {
                 $this->checkOut->handle($visit, $actor, 'Consultation completed');
             }
         }

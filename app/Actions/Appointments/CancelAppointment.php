@@ -34,7 +34,7 @@ class CancelAppointment
         if ($wasCheckedIn) {
             $visit = Visit::query()->active()->where('appointment_id', $appointment->id)->first();
 
-            if ($visit) {
+            if ($visit && $this->checkOut->canAutoCheckOut($visit)) {
                 $this->checkOut->handle($visit, $actor, 'Appointment cancelled after check-in');
             }
         }

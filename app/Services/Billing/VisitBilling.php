@@ -27,6 +27,16 @@ class VisitBilling
      */
     public const PENDING_PAYMENT_LOCK_MINUTES = 5;
 
+    /**
+     * "KES 1,250" / "KES 12.50".
+     */
+    public static function money(float $amount): string
+    {
+        $currency = app(Settings::class)->get('billing.currency') ?? 'KES';
+
+        return $currency.' '.number_format($amount, fmod($amount, 1.0) === 0.0 ? 0 : 2);
+    }
+
     public function billFor(Visit $visit): Bill
     {
         return Bill::query()->firstOrCreate(['visit_id' => $visit->id], [

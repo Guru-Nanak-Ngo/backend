@@ -289,9 +289,7 @@ class PrescriptionWorkflow
 
     public function money(float $amount): string
     {
-        $currency = $this->settings->get('billing.currency') ?? 'KES';
-
-        return $currency.' '.number_format($amount, fmod($amount, 1.0) === 0.0 ? 0 : 2);
+        return VisitBilling::money($amount);
     }
 
     /**

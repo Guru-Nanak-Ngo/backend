@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Actions\Triage\CompleteTriage;
 use App\Actions\Triage\RecordVitals;
 use App\Enums\AppointmentStatus;
+use App\Enums\LabOrderStatus;
 use App\Enums\TriagePriority;
 use App\Enums\TriageStatus;
 use App\Http\Controllers\Controller;
@@ -14,6 +15,7 @@ use App\Http\Resources\VisitResource;
 use App\Http\Resources\VitalSignResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Appointment;
+use App\Models\LabOrder;
 use App\Models\Patient;
 use App\Models\Visit;
 use App\Models\VitalSign;
@@ -118,12 +120,38 @@ class TriageController extends Controller
             ->when($request->boolean('mine'), fn ($query) => $query->where('practitioner_id', $request->user()->practitioner?->id ?? 0))
             ->get();
 
-        $entry = function (Appointment $appointment) use ($request): array {
+        $labOrders = LabOrder::query()
+            ->with('items:id,lab_order_id,has_critical')
+            ->whereIn('visit_id', $appointments->map(fn (Appointment $appointment) => $appointment->patient->visits->first()?->id)->filter())
+            ->where('status', '!=', LabOrderStatus::Cancelled)
+            ->get(['id', 'visit_id', 'status', 'completed_at'])
+            ->groupBy('visit_id');
+
+        $lab = function (Appointment $appointment) use ($labOrders): ?array {
+            $orders = $labOrders->get($appointment->patient->visits->first()?->id);
+
+            if ($orders === null) {
+                return null;
+            }
+
+            $completed = $orders->where('status', LabOrderStatus::Completed);
+
+            return [
+                'open' => $orders->count() - $completed->count(),
+                'ready' => $completed->count(),
+                'results_ready' => $completed->isNotEmpty() && $completed->count() === $orders->count(),
+                'critical' => $completed->contains(fn (LabOrder $order) => $order->items->contains('has_critical', true)),
+                'latest_completed_at' => $completed->max('completed_at')?->toIso8601String(),
+            ];
+        };
+
+        $entry = function (Appointment $appointment) use ($request, $lab): array {
             $visit = $appointment->patient->visits->first();
 
             return [
                 'appointment' => (new AppointmentResource($appointment))->resolve($request),
                 'triage' => $visit ? self::triageSummary($visit) : null,
+                'lab' => $lab($appointment),
             ];
         };
 
@@ -132,6 +160,7 @@ class TriageController extends Controller
         /** @var Collection<int, Appointment> $triaged */
         $triaged = $triaged->sortBy(fn (Appointment $appointment) => [
             $appointment->status === AppointmentStatus::InProgress ? 0 : 1,
+            ($lab($appointment)['results_ready'] ?? false) ? 0 : 1,
             $appointment->patient->visits->first()->triage_priority?->rank() ?? 9,
             $appointment->checked_in_at?->getTimestamp() ?? 0,
         ]);
