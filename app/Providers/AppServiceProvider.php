@@ -15,6 +15,8 @@ use App\Models\PatientTag;
 use App\Models\Payment;
 use App\Models\Practitioner;
 use App\Models\PractitionerSchedule;
+use App\Models\Prescription;
+use App\Models\PrescriptionItem;
 use App\Models\ScheduleException;
 use App\Models\User;
 use App\Models\Visit;
@@ -74,6 +76,8 @@ class AppServiceProvider extends ServiceProvider
             'lab_order' => LabOrder::class,
             'drug' => Drug::class,
             'bill' => Bill::class,
+            'prescription' => Prescription::class,
+            'prescription_item' => PrescriptionItem::class,
             'patient_tag' => PatientTag::class,
             'department' => Department::class,
             'practitioner' => Practitioner::class,
