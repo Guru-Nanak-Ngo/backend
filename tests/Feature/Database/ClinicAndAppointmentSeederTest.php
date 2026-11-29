@@ -5,9 +5,12 @@ namespace Tests\Feature\Database;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentFee;
+use App\Models\Bill;
 use App\Models\Consultation;
 use App\Models\ConsultationSegment;
 use App\Models\Department;
+use App\Models\Drug;
+use App\Models\DrugStockMovement;
 use App\Models\LabOrder;
 use App\Models\LabOrderItem;
 use App\Models\LabResult;
@@ -15,7 +18,9 @@ use App\Models\LabTest;
 use App\Models\Patient;
 use App\Models\PatientCoverage;
 use App\Models\PatientTag;
+use App\Models\Payment;
 use App\Models\Practitioner;
+use App\Models\Prescription;
 use App\Models\TagAssignment;
 use App\Models\User;
 use App\Models\Visit;
@@ -78,6 +83,7 @@ class ClinicAndAppointmentSeederTest extends TestCase
             User::withTrashed()->count(), Patient::count(), Department::count(), Practitioner::count(),
             Appointment::count(), AppointmentFee::count(), PatientTag::count(), Visit::count(),
             PatientCoverage::count(), VitalSign::count(), Consultation::count(), ConsultationSegment::count(), LabOrder::count(), LabTest::count(), LabResult::count(),
+            Drug::count(), Prescription::count(), Bill::count(), Payment::count(), DrugStockMovement::count(),
         ];
         $before = $counts();
 
@@ -148,5 +154,18 @@ class ClinicAndAppointmentSeederTest extends TestCase
 
         $this->assertGreaterThan(0, LabTest::count());
         $this->assertSame(0, LabOrder::count());
+    }
+
+    public function test_seeds_pharmacy_queue_bills_and_dispensed_prescriptions(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(30, Drug::count());
+        $this->assertGreaterThan(0, Drug::query()->lowStock()->count());
+        $statuses = Prescription::query()->pluck('status')->map->value->countBy()->all();
+        $this->assertSame(['pending' => 2, 'awaiting_payment' => 1, 'dispensed' => 2, 'partially_dispensed' => 1], array_merge(['pending' => 0, 'awaiting_payment' => 0, 'dispensed' => 0, 'partially_dispensed' => 0], $statuses));
+        $this->assertSame(1, Bill::query()->where('status', 'settled')->count());
+        $this->assertSame(1, Bill::query()->where('status', 'open')->count());
+        $this->assertFalse(app(Settings::class)->get('pharmacy.billing_enabled'));
     }
 }

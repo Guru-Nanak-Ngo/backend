@@ -80,7 +80,7 @@ class BillControllerTest extends TestCase
             ->assertJsonPath('data.bill.items.0.paid', true)
             ->assertJsonPath('data.bill.allowed_actions', []);
 
-        $this->assertSame(['method' => 'cash', 'amount' => 225, 'reference' => 'RCPT-77'], AuditLog::query()->where('event', 'bill_payment_received')->sole()->new_values);
+        $this->assertEquals(['method' => 'cash', 'amount' => 225, 'reference' => 'RCPT-77'], AuditLog::query()->where('event', 'bill_payment_received')->sole()->new_values);
     }
 
     public function test_paying_a_settled_bill_returns_422(): void

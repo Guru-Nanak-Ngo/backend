@@ -191,3 +191,13 @@ Generates a new secret callback URL (`data.callback_url`). The old URL stops wor
 ## AI phone agent token
 
 `GET | POST | DELETE /api/v1/settings/ai-agent/token` generates, rotates and revokes the token the AI phone agent uses to book appointments. See [ai-agent.md](ai-agent.md).
+
+## `pharmacy` group
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `billing_enabled` | bool | `false` | Bill patients for drugs dispensed |
+| `payment_timing` | enum | `before_dispense` | `before_dispense` (pay before hand-over) or `at_checkout` (added to the visit bill, paid before checkout) |
+| `block_checkout_with_balance` | bool | `true` | With billing on, block visit checkout while the bill has a balance |
+
+Updating requires `settings.manage_payments`. See [pharmacy.md](pharmacy.md) and [billing.md](billing.md).

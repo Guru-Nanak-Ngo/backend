@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             TriageSeeder::class,
             ConsultationSeeder::class,
             LabOrderSeeder::class,
+            DrugCatalogSeeder::class,
+            PrescriptionSeeder::class,
         ]);
     }
 }

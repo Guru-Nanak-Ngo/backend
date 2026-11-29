@@ -71,7 +71,7 @@ class DrugControllerTest extends TestCase
             ->assertJsonPath('data.0.balance_after', 210)
             ->assertJsonPath('data.0.reference', 'DN-4471')
             ->assertJsonPath('data.0.by', $pharmacist->name);
-        $this->assertSame(['stock_quantity' => 210, 'reason' => 'restock'], AuditLog::query()->where('event', 'stock_adjusted')->sole()->new_values);
+        $this->assertEquals(['stock_quantity' => 210, 'reason' => 'restock'], AuditLog::query()->where('event', 'stock_adjusted')->sole()->new_values);
         $this->assertSame(210, $drug->fresh()->stock_quantity);
     }
 

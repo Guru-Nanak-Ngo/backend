@@ -31,7 +31,7 @@ Defaults:
 - **hospital admin:** all
 
 Settings group `visits` (see [settings.md](settings.md)):
-- `auto_checkout_on_completion` (default `false`)
+- `auto_checkout_on_completion` (default `false`). Even when it's on, the visit stays open while the patient has open lab orders, open prescriptions or a bill that blocks checkout.
 - `stale_after_hours` (default `12`). Outpatient visits still open after this many hours show under `?stale=1`, usually patients who left without being checked out.
 
 ## Visit object
@@ -105,6 +105,7 @@ Change `type`, `location` or `notes`, e.g. move a patient to another bed. A chec
 Body: `reason?` (≤500), e.g. "Discharged home". Closes the visit and **releases all tags paired to it**.
 - **200** `"Patient checked out."`
 - **422** `"This visit is already checked out."`
+- **422** `"This visit has an unpaid bill of KES 1,250. Collect payment or waive it before checkout."` when pharmacy billing and `pharmacy.block_checkout_with_balance` are on (see [billing.md](billing.md))
 
 Opening and checkout are written to the audit log (`visit_opened`, `visit_checked_out`).
 

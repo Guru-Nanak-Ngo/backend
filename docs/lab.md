@@ -1,5 +1,7 @@
 # Laboratory: Orders, Samples & Results
 
+> When the results are in, the patient goes back to the doctor. The doctor queue shows `lab.results_ready` (and `lab.critical`) on their entry, and the doctor then prescribes (see [pharmacy.md](pharmacy.md)).
+
 During a visit the **doctor sends the patient to the lab** by ordering one or more tests. The **lab** collects the sample(s), labels each specimen and **records the results**. Results are flagged automatically against reference ranges, and **critical values** are called out. The doctor sees the results on the visit or the patient record.
 
 ```mermaid

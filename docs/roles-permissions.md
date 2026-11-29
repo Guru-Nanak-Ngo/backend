@@ -102,10 +102,10 @@ This table is generated from `config/rbac.php`. Regenerate it whenever that file
 | `pharmacy.create` | ✅ | · | · | · | · | ✅ | · | · | · | · |
 | `pharmacy.update` | ✅ | · | · | · | · | ✅ | · | · | · | · |
 | `pharmacy.delete` | ✅ | · | · | · | · | ✅ | · | · | · | · |
-| `payments.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · | · |
-| `payments.collect` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · | · |
+| `payments.view` | ✅ | ✅ | · | · | ✅ | ✅ | · | ✅ | · | · |
+| `payments.collect` | ✅ | ✅ | · | · | ✅ | ✅ | · | ✅ | · | · |
 | `payments.waive` | ✅ | ✅ | · | · | · | · | · | ✅ | · | · |
-| `billing.view` | ✅ | ✅ | · | · | ✅ | · | · | ✅ | · | · |
+| `billing.view` | ✅ | ✅ | · | · | ✅ | ✅ | · | ✅ | · | · |
 | `billing.create` | ✅ | · | · | · | ✅ | · | · | ✅ | · | · |
 | `billing.update` | ✅ | · | · | · | ✅ | · | · | ✅ | · | · |
 | `billing.delete` | ✅ | · | · | · | · | · | · | ✅ | · | · |
