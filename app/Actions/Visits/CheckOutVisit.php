@@ -3,20 +3,13 @@
 namespace App\Actions\Visits;
 
 use App\Enums\AuditEvent;
-use App\Enums\BillStatus;
-use App\Enums\LabOrderStatus;
-use App\Enums\PrescriptionStatus;
 use App\Enums\VisitStatus;
 use App\Events\VisitCheckedOut;
 use App\Exceptions\AppointmentException;
-use App\Models\Bill;
-use App\Models\LabOrder;
-use App\Models\Prescription;
 use App\Models\User;
 use App\Models\Visit;
 use App\Services\AuditLogger;
-use App\Services\Billing\VisitBilling;
-use App\Services\Settings;
+use App\Services\Visits\CheckoutReadiness;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,11 +18,14 @@ use Illuminate\Support\Facades\DB;
  */
 class CheckOutVisit
 {
-    public function __construct(private AuditLogger $audit, private Settings $settings) {}
+    public function __construct(private AuditLogger $audit, private CheckoutReadiness $readiness) {}
 
-    public function handle(Visit $visit, ?User $actor, ?string $reason = null): Visit
+    /**
+     * @param  array<string, mixed>  $auditContext  extra audit values, e.g. ['via' => 'card_scan', 'warnings' => [...]]
+     */
+    public function handle(Visit $visit, ?User $actor, ?string $reason = null, array $auditContext = []): Visit
     {
-        return DB::transaction(function () use ($visit, $actor, $reason): Visit {
+        return DB::transaction(function () use ($visit, $actor, $reason, $auditContext): Visit {
             $locked = Visit::query()->whereKey($visit->id)->lockForUpdate()->first();
 
             if (! $locked->isActive()) {
@@ -50,6 +46,7 @@ class CheckOutVisit
             $this->audit->log(AuditEvent::VisitCheckedOut, $locked, ['status' => 'active'], array_filter([
                 'status' => 'checked_out',
                 'reason' => $reason,
+                ...$auditContext,
             ]), ['visits'], $actor);
 
             VisitCheckedOut::dispatch($locked, $actor);
@@ -58,19 +55,9 @@ class CheckOutVisit
         });
     }
 
-    /**
-     * The checkout guard: an unpaid bill blocks checkout when pharmacy billing and the guard are on.
-     */
     public function unpaidBillBlocker(Visit $visit): ?string
     {
-        if (! $this->settings->get('pharmacy.billing_enabled') || ! $this->settings->get('pharmacy.block_checkout_with_balance')) {
-            return null;
-        }
-
-        $bill = Bill::query()->where('visit_id', $visit->id)->where('status', '!=', BillStatus::Void)->first();
-        $balance = $bill?->balance() ?? 0.0;
-
-        return $balance > 0 ? 'This visit has an unpaid bill of '.VisitBilling::money($balance).'. Collect payment or waive it before checkout.' : null;
+        return $this->readiness->unpaidBillBlocker($visit);
     }
 
     /**
@@ -79,8 +66,6 @@ class CheckOutVisit
      */
     public function canAutoCheckOut(Visit $visit): bool
     {
-        return $this->unpaidBillBlocker($visit) === null
-            && ! Prescription::query()->where('visit_id', $visit->id)->whereIn('status', PrescriptionStatus::open())->exists()
-            && ! LabOrder::query()->where('visit_id', $visit->id)->whereIn('status', [LabOrderStatus::Ordered, LabOrderStatus::SampleCollected, LabOrderStatus::InProgress])->exists();
+        return $this->readiness->canAutoCheckOut($visit);
     }
 }

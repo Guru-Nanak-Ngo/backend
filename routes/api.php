@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\V1\TriageController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UserRoleController;
 use App\Http\Controllers\Api\V1\UserStatusController;
+use App\Http\Controllers\Api\V1\VisitCheckoutScanController;
 use App\Http\Controllers\Api\V1\VisitController;
 use App\Http\Middleware\EnsurePublicBookingEnabled;
 use App\Http\Responses\ApiResponse;
@@ -206,6 +207,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('appointment-fees/quote', [AppointmentFeeController::class, 'quote'])->name('appointment-fees.quote');
         Route::apiResource('appointment-fees', AppointmentFeeController::class)->except('show');
 
+        Route::post('visits/checkout/scan', VisitCheckoutScanController::class)->middleware('throttle:tag-scan')->name('visits.checkout.scan');
         Route::get('patients/{patient}/visits', [VisitController::class, 'forPatient'])->name('patients.visits');
         Route::apiResource('visits', VisitController::class)->except('destroy');
         Route::post('visits/{visit}/checkout', [VisitController::class, 'checkout'])->name('visits.checkout');
